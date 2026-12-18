@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>WorkLog Pro - Aplikasi Pencatatan Pekerjaan</title>
+    <title>WorkLog Pro - Aplikasi Pencatatan Pekerjaan & Lembur</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -61,56 +61,61 @@
 
     <!-- TOP NAVIGATION BAR (Elegan di Desktop/Laptop & Header Ringkas di Mobile) -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <!-- Brand Logo -->
-            <div onclick="switchTab('dashboard')" class="flex items-center gap-2.5 cursor-pointer group select-none">
+            <div onclick="switchTab('dashboard')" class="flex items-center gap-2.5 cursor-pointer group select-none shrink-0">
                 <div class="bg-indigo-600 group-hover:bg-indigo-700 text-white p-2 rounded-xl shadow-sm transition">
                     <i data-lucide="clipboard-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
                 <div>
                     <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">WorkLog Pro</h1>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">Pencatatan & Monitoring Pekerjaan</p>
+                    <p class="text-[11px] text-slate-500 hidden lg:block">Pencatatan Pekerjaan & Lembur</p>
                 </div>
             </div>
 
             <!-- DESKTOP TOP NAVIGATION TABS (Tampil di layar >= md / Laptop) -->
             <nav aria-label="Navigasi Utama Desktop" class="hidden md:flex items-center bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
-                <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                     <span>Dashboard</span>
                 </button>
-                <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
                     <i data-lucide="list-todo" class="w-4 h-4"></i>
                     <span>Daftar Tugas</span>
                     <span id="topNavBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
                 </button>
-                <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                <button type="button" onclick="switchTab('overtime')" data-nav="overtime" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span>Lembur</span>
+                    <span id="topOvertimeBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-700 font-bold">0</span>
+                </button>
+                <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
                     <i data-lucide="calendar-days" class="w-4 h-4"></i>
                     <span>Kalender</span>
                 </button>
-                <button type="button" onclick="switchTab('reports')" data-nav="reports" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                <button type="button" onclick="switchTab('reports')" data-nav="reports" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                    <span>Laporan & Data</span>
+                    <span>Laporan</span>
                 </button>
             </nav>
 
             <!-- Tombol Aksi Cepat Kanan -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <!-- Indikator Status Koneksi Firebase -->
                 <button type="button" onclick="syncFromFirebase(false)" title="Klik untuk sinkronisasi manual dengan Firebase"
                     class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-xl border border-slate-200/80 transition cursor-pointer">
                     <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="fbStatusText" class="hidden sm:inline">Menghubungkan...</span>
-                    <span class="sm:hidden">Cloud</span>
+                    <span id="fbStatusText" class="hidden xl:inline">Menghubungkan...</span>
+                    <span class="xl:hidden">Cloud</span>
                 </button>
 
                 <!-- Indikator Tanggal Hari Ini di Mobile -->
                 <span id="headerDateBadge" class="md:hidden text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-xl"></span>
 
-                <!-- Tombol Tambah Pekerjaan (Desktop) -->
-                <button onclick="openModal()" type="button" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-[0.98] shadow-sm shadow-indigo-600/20 transition">
+                <!-- Tombol Tambah Pekerjaan / Lembur Kontekstual (Desktop) -->
+                <button id="desktopPrimaryActionBtn" onclick="handleContextualPrimaryAction()" type="button" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-[0.98] shadow-sm shadow-indigo-600/20 transition">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>Catat Pekerjaan</span>
+                    <span id="desktopPrimaryActionLabel">Catat Pekerjaan</span>
                 </button>
             </div>
         </div>
@@ -131,8 +136,8 @@
                             <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
                             <span id="dashboardFullDate">Hari Ini</span>
                         </span>
-                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Ringkasan Progres Pekerjaan</h2>
-                        <p class="text-xs sm:text-sm text-indigo-100/90 max-w-xl">Pantau status Work Order harian, prioritas pekerjaan Urgent, dan target penyelesaian secara real-time.</p>
+                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Ringkasan Progres Pekerjaan & Lembur</h2>
+                        <p class="text-xs sm:text-sm text-indigo-100/90 max-w-xl">Pantau status Work Order harian, prioritas pekerjaan Urgent, dan akumulasi jam lembur secara real-time.</p>
                     </div>
 
                     <!-- Progress Card -->
@@ -149,7 +154,7 @@
                 </div>
             </div>
 
-            <!-- Kartu Statistik 5 Kategori -->
+            <!-- Kartu Statistik 5 Kategori Pekerjaan -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 <!-- Total Pekerjaan -->
                 <div onclick="goToFilteredTasks('ALL', 'ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition flex items-center justify-between">
@@ -204,6 +209,35 @@
                     <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                     </div>
+                </div>
+            </div>
+
+            <!-- Widget Ringkasan Lembur di Dashboard -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="timer" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Ringkasan Catatan Lembur</h3>
+                            <span id="dashOvertimePendingPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Belum diajukan</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Total akumulasi: <strong id="dashOvertimeTotalHours" class="text-slate-800">0 Jam</strong> (<span id="dashOvertimeTotalCount">0</span> catatan) •
+                            Sudah diajukan: <strong id="dashOvertimeSubmittedHours" class="text-emerald-600">0 Jam</strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    <button type="button" onclick="openOvertimeModal()" class="px-3.5 py-2 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Catat Lembur</span>
+                    </button>
+                    <button type="button" onclick="switchTab('overtime')" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1">
+                        <span>Detail</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
             </div>
 
@@ -324,7 +358,148 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 3: KALENDER INTERAKTIF & JADWAL PEKERJAAN            -->
+        <!-- VIEW 3: PENCATATAN LEMBUR (OVERTIME)                      -->
+        <!-- ========================================================= -->
+        <section id="view-overtime" class="tab-view hidden space-y-5">
+            <!-- Header Halaman Lembur -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pencatatan Lembur</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Catat tanggal, uraian lembur, durasi jam, serta pantau status pengajuannya.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportOvertimeToCSV()" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Ekspor CSV</span>
+                    </button>
+                    <button type="button" onclick="openOvertimeModal()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 active:scale-[0.98] rounded-xl shadow-sm shadow-violet-600/20 transition flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Catat Lembur</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Statistik Lembur (3 Kartu) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <!-- Total Jam Lembur -->
+                <div onclick="setOvertimeStatusFilter('ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-violet-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Durasi Lembur</p>
+                        <p id="otStatTotalHours" class="text-2xl font-extrabold text-slate-900 mt-1">0 Jam</p>
+                        <p id="otStatTotalCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                        <i data-lucide="timer" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- 1. Sudah diajukan -->
+                <div onclick="setOvertimeStatusFilter('Sudah diajukan')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-emerald-600">1. Sudah diajukan</p>
+                        <p id="otStatSubmittedHours" class="text-2xl font-extrabold text-emerald-600 mt-1">0 Jam</p>
+                        <p id="otStatSubmittedCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="badge-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- 2. Belum diajukan -->
+                <div onclick="setOvertimeStatusFilter('Belum diajukan')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-amber-600">2. Belum diajukan</p>
+                        <p id="otStatPendingHours" class="text-2xl font-extrabold text-amber-600 mt-1">0 Jam</p>
+                        <p id="otStatPendingCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="clock-alert" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Pencarian Lembur -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- Search Uraian Lembur -->
+                    <div class="md:col-span-5 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="otSearchInput" oninput="renderOvertimeLogs()" placeholder="Cari uraian lembur..."
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
+                    </div>
+
+                    <!-- Filter Keterangan -->
+                    <div class="md:col-span-3">
+                        <select id="otFilterStatus" onchange="renderOvertimeLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
+                            <option value="ALL">Keterangan: Semua</option>
+                            <option value="Sudah diajukan">1. Sudah diajukan</option>
+                            <option value="Belum diajukan">2. Belum diajukan</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Bulan -->
+                    <div class="md:col-span-3">
+                        <input type="month" id="otFilterMonth" onchange="renderOvertimeLogs()" aria-label="Filter Bulan Lembur"
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
+                    </div>
+
+                    <!-- Reset Filter -->
+                    <div class="md:col-span-1 flex">
+                        <button type="button" onclick="resetOvertimeFilters()" title="Reset Filter Lembur" class="w-full py-2.5 px-3 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span class="md:hidden">Reset Filter</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>Menampilkan <strong id="otVisibleCount" class="text-violet-600">0</strong> catatan lembur</span>
+                    <span>Total durasi terfilter: <strong id="otVisibleHours" class="text-slate-800">0 Jam</strong></span>
+                </div>
+            </div>
+
+            <!-- TAMPILAN DESKTOP / LAPTOP: Tabel Lembur -->
+            <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4 w-36">Tanggal</th>
+                                <th class="py-3.5 px-4">Uraian Lembur</th>
+                                <th class="py-3.5 px-4 w-36">Durasi (Jam)</th>
+                                <th class="py-3.5 px-4 w-48">Keterangan</th>
+                                <th class="py-3.5 px-4 w-28 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="otDesktopTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAMPILAN MOBILE / HP: Card View Lembur -->
+            <div id="otMobileCardContainer" class="md:hidden space-y-3">
+                <!-- Diisi via JavaScript -->
+            </div>
+
+            <!-- Empty State Lembur -->
+            <div id="otEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                <div class="w-14 h-14 bg-violet-50 text-violet-500 rounded-2xl flex items-center justify-center mx-auto">
+                    <i data-lucide="timer-off" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800">Belum ada catatan lembur</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">Tidak ada data lembur yang sesuai dengan filter saat ini. Klik tombol di bawah untuk mencatat lembur baru.</p>
+                <div class="pt-2">
+                    <button type="button" onclick="openOvertimeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Catat Lembur Baru</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: KALENDER INTERAKTIF & JADWAL PEKERJAAN            -->
         <!-- ========================================================= -->
         <section id="view-calendar" class="tab-view hidden space-y-5">
             <!-- Header & Filter Mode Kalender -->
@@ -437,42 +612,42 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 4: LAPORAN, EKSPOR & MANAJEMEN DATA                  -->
+        <!-- VIEW 5: LAPORAN, EKSPOR & MANAJEMEN DATA                  -->
         <!-- ========================================================= -->
         <section id="view-reports" class="tab-view hidden space-y-6">
             <div>
                 <h2 class="text-lg sm:text-xl font-bold text-slate-900">Laporan & Manajemen Data</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Unduh laporan Excel (CSV) atau cadangkan data untuk dipindahkan antara Laptop dan HP.</p>
+                <p class="text-xs sm:text-sm text-slate-500">Unduh laporan Excel (CSV) untuk Pekerjaan & Lembur, atau cadangkan seluruh data JSON.</p>
             </div>
 
-            <!-- Rekapitulasi Per Kategori (2 Kolom: Jenis Pekerjaan & Keterangan) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rekapitulasi Per Kategori (3 Kolom: Jenis Pekerjaan, Keterangan Pekerjaan, Rekap Lembur) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <!-- Rekap Jenis Pekerjaan -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                         <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
                             <i data-lucide="tag" class="w-5 h-5"></i>
                         </div>
-                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekap Berdasarkan Jenis Pekerjaan</h3>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Jenis Pekerjaan</h3>
                     </div>
                     <div class="space-y-3 text-sm">
                         <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50/70 border border-rose-100">
                             <span class="font-semibold text-rose-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 1. Urgent
                             </span>
-                            <span id="recapUrgent" class="font-extrabold text-rose-700 text-base">0</span>
+                            <span id="recapUrgent" class="font-extrabold text-rose-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-blue-50/70 border border-blue-100">
                             <span class="font-semibold text-blue-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Rutin
                             </span>
-                            <span id="recapRutin" class="font-extrabold text-blue-700 text-base">0</span>
+                            <span id="recapRutin" class="font-extrabold text-blue-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 border border-purple-100">
                             <span class="font-semibold text-purple-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Belum Dikerjakan
                             </span>
-                            <span id="recapBelumDikerjakan" class="font-extrabold text-purple-700 text-base">0</span>
+                            <span id="recapBelumDikerjakan" class="font-extrabold text-purple-700 text-sm">0</span>
                         </div>
                     </div>
                 </div>
@@ -483,45 +658,90 @@
                         <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
                             <i data-lucide="check-square" class="w-5 h-5"></i>
                         </div>
-                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekap Berdasarkan Keterangan / Status</h3>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Status Pekerjaan</h3>
                     </div>
                     <div class="space-y-3 text-sm">
                         <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
                             <span class="font-semibold text-amber-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Proses
                             </span>
-                            <span id="recapProses" class="font-extrabold text-amber-700 text-base">0</span>
+                            <span id="recapProses" class="font-extrabold text-amber-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-orange-50/70 border border-orange-100">
                             <span class="font-semibold text-orange-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> 2. Pending
                             </span>
-                            <span id="recapPending" class="font-extrabold text-orange-700 text-base">0</span>
+                            <span id="recapPending" class="font-extrabold text-orange-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
                             <span class="font-semibold text-emerald-700 flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 3. Selesai
                             </span>
-                            <span id="recapSelesai" class="font-extrabold text-emerald-700 text-base">0</span>
+                            <span id="recapSelesai" class="font-extrabold text-emerald-700 text-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rekap Pencatatan Lembur -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="p-2 bg-violet-50 text-violet-600 rounded-xl">
+                            <i data-lucide="timer" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekapitulasi Lembur</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                            <span class="font-semibold text-emerald-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 1. Sudah diajukan
+                            </span>
+                            <span id="recapOtSubmitted" class="font-extrabold text-emerald-700 text-sm">0 Jam (0)</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                            <span class="font-semibold text-amber-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 2. Belum diajukan
+                            </span>
+                            <span id="recapOtPending" class="font-extrabold text-amber-700 text-sm">0 Jam (0)</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-violet-50/70 border border-violet-100">
+                            <span class="font-semibold text-violet-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Total Akumulasi
+                            </span>
+                            <span id="recapOtTotal" class="font-extrabold text-violet-700 text-sm">0 Jam (0)</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Fitur Ekspor & Backup -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Export CSV -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Export CSV Pekerjaan -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                             <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-bold text-slate-900">Ekspor Laporan Excel (CSV)</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Unduh seluruh catatan pekerjaan dalam format tabel CSV (UTF-8 BOM) yang siap dibuka rapi di Microsoft Excel atau Google Sheets.</p>
+                        <h3 class="font-bold text-slate-900">CSV Pekerjaan</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Unduh daftar Work Order & status pekerjaan dalam format Excel (CSV).</p>
                     </div>
                     <button type="button" onclick="exportToCSV()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition flex items-center justify-center gap-2">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Unduh File CSV</span>
+                        <span>Unduh CSV Tugas</span>
+                    </button>
+                </div>
+
+                <!-- Export CSV Lembur -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900">CSV Lembur</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Unduh catatan lembur (tanggal, uraian, durasi jam, status pengajuan) ke CSV.</p>
+                    </div>
+                    <button type="button" onclick="exportOvertimeToCSV()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh CSV Lembur</span>
                     </button>
                 </div>
 
@@ -531,8 +751,8 @@
                         <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
                             <i data-lucide="smartphone-charging" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-bold text-slate-900">Backup Data (JSON)</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Simpan cadangan database lokal ke file JSON untuk dikirim ke HP atau laptop lain tanpa kehilangan data.</p>
+                        <h3 class="font-bold text-slate-900">Backup Lengkap (JSON)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Simpan cadangan seluruh catatan pekerjaan dan lembur ke satu file JSON.</p>
                     </div>
                     <button type="button" onclick="exportToJSON()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition flex items-center justify-center gap-2">
                         <i data-lucide="save" class="w-4 h-4"></i>
@@ -547,11 +767,11 @@
                             <i data-lucide="folder-up" class="w-6 h-6"></i>
                         </div>
                         <h3 class="font-bold text-slate-900">Impor / Pulihkan Data</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Muat file backup <code class="bg-slate-100 px-1 rounded">.json</code> dari perangkat lain (pilih mode Gabungkan atau Timpa data).</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">Muat file backup <code class="bg-slate-100 px-1 rounded">.json</code> (mendukung mode Gabungkan atau Timpa data).</p>
                     </div>
                     <label class="w-full py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="upload" class="w-4 h-4"></i>
-                        <span>Pilih File Backup JSON</span>
+                        <span>Pilih File JSON</span>
                         <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportFileSelect(event)">
                     </label>
                 </div>
@@ -582,39 +802,48 @@
     <!-- MOBILE BOTTOM NAVIGATION BAR (Menempel di bawah di HP)    -->
     <!-- ========================================================= -->
     <nav aria-label="Navigasi Bawah Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
-        <div class="grid grid-cols-5 h-16 items-center px-1">
+        <div class="grid grid-cols-6 h-16 items-center px-0.5">
             <!-- Tab 1: Dashboard -->
             <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Dashboard</span>
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span class="text-[10px] font-semibold">Home</span>
             </button>
 
             <!-- Tab 2: Daftar Tugas -->
             <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <div class="relative">
-                    <i data-lucide="list-todo" class="w-5 h-5"></i>
-                    <span id="bottomNavBadge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[16px] h-[16px] text-[9px] font-bold bg-indigo-600 text-white rounded-full flex items-center justify-center">0</span>
+                    <i data-lucide="list-todo" class="w-4 h-4"></i>
+                    <span id="bottomNavBadge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[15px] h-[15px] text-[9px] font-bold bg-indigo-600 text-white rounded-full flex items-center justify-center">0</span>
                 </div>
                 <span class="text-[10px] font-semibold">Tugas</span>
             </button>
 
-            <!-- Tab 3: Tombol Tambah Baru Menonjol (FAB Style) -->
+            <!-- Tab 3: Tombol Tambah Baru Menonjol (FAB Style Kontekstual) -->
             <div class="flex flex-col items-center justify-center h-full">
-                <button onclick="openModal()" type="button" aria-label="Tambah Pekerjaan Baru" class="-mt-6 w-13 h-13 p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center border-4 border-white transition">
-                    <i data-lucide="plus" class="w-6 h-6"></i>
+                <button id="mobileFabBtn" onclick="handleContextualPrimaryAction()" type="button" aria-label="Tambah Catatan Baru" class="-mt-5 w-12 h-12 p-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center border-4 border-white transition">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
-                <span class="text-[10px] font-semibold text-indigo-600 mt-0.5">Tambah</span>
+                <span id="mobileFabLabel" class="text-[10px] font-semibold text-indigo-600 mt-0.5">Tambah</span>
             </div>
 
-            <!-- Tab 4: Kalender -->
+            <!-- Tab 4: Lembur -->
+            <button type="button" onclick="switchTab('overtime')" data-nav="overtime" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
+                <div class="relative">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span id="bottomOvertimeBadge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[15px] h-[15px] text-[9px] font-bold bg-amber-500 text-white rounded-full flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[10px] font-semibold">Lembur</span>
+            </button>
+
+            <!-- Tab 5: Kalender -->
             <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
-                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Kalender</span>
             </button>
 
-            <!-- Tab 5: Laporan / Ekspor -->
+            <!-- Tab 6: Laporan / Ekspor -->
             <button type="button" onclick="switchTab('reports')" data-nav="reports" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
-                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Laporan</span>
             </button>
         </div>
@@ -735,6 +964,103 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- MODAL FORM TAMBAH / EDIT LEMBUR (OVERTIME)               -->
+    <!-- ========================================================= -->
+    <div id="overtimeModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="overtimeModalTitle" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div onclick="closeOvertimeModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
+            <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-lg border border-slate-200">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-violet-50/60">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-violet-100 text-violet-600 rounded-xl">
+                            <i data-lucide="timer" class="w-4 h-4"></i>
+                        </div>
+                        <h3 id="overtimeModalTitle" class="text-base font-bold text-slate-900">Catat Lembur Baru</h3>
+                    </div>
+                    <button onclick="closeOvertimeModal()" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Form Lembur -->
+                <form id="overtimeForm" onsubmit="saveOvertimeLog(event)" class="p-5 space-y-4">
+                    <input type="hidden" id="overtimeId">
+
+                    <!-- 1. Tanggal & 3. Durasi (Jam) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="otInputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tanggal <span class="text-rose-500">*</span></label>
+                            <input type="date" id="otInputTanggal" required
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500">
+                        </div>
+
+                        <div>
+                            <label for="otInputDurasi" class="block text-xs font-semibold text-slate-700 mb-1.5">3. Durasi (Jam) <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="otInputDurasi" step="0.5" min="0.5" max="24" required placeholder="Contoh: 2 atau 1.5"
+                                    class="w-full pl-3.5 pr-12 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 font-semibold">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Jam</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Cepat Durasi -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-medium text-slate-500 mr-1">Pilih cepat:</span>
+                        <button type="button" onclick="setQuickOvertimeDuration(1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">1 Jam</button>
+                        <button type="button" onclick="setQuickOvertimeDuration(1.5)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">1.5 Jam</button>
+                        <button type="button" onclick="setQuickOvertimeDuration(2)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">2 Jam</button>
+                        <button type="button" onclick="setQuickOvertimeDuration(3)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">3 Jam</button>
+                        <button type="button" onclick="setQuickOvertimeDuration(4)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">4 Jam</button>
+                    </div>
+
+                    <!-- 2. Uraian Lembur -->
+                    <div>
+                        <label for="otInputUraian" class="block text-xs font-semibold text-slate-700 mb-1.5">2. Uraian Lembur <span class="text-rose-500">*</span></label>
+                        <textarea id="otInputUraian" rows="3" required maxlength="1000" placeholder="Tuliskan detail pekerjaan lembur yang dilakukan..."
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"></textarea>
+                    </div>
+
+                    <!-- 4. Keterangan (1. Sudah diajukan, 2. Belum diajukan) -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">4. Keterangan <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="otKeterangan" value="Sudah diajukan" class="peer sr-only" required>
+                                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                    <span class="text-xs font-semibold">1. Sudah diajukan</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="otKeterangan" value="Belum diajukan" class="peer sr-only" checked>
+                                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                                    <span class="text-xs font-semibold">2. Belum diajukan</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer Buttons -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                        <button type="button" onclick="closeOvertimeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan Lembur</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- MODAL KONFIRMASI HAPUS (Single Item / Clear All)          -->
     <!-- ========================================================= -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
@@ -818,10 +1144,15 @@
     <script>
         const FIREBASE_BASE_URL = 'https://workorder-a47ad-default-rtdb.asia-southeast1.firebasedatabase.app';
         const FIREBASE_WORKLOGS_URL = `${FIREBASE_BASE_URL}/workLogs`;
+        const FIREBASE_OVERTIME_URL = `${FIREBASE_BASE_URL}/overtimeLogs`;
         const STORAGE_KEY = 'worklog_pro_data_v1';
+        const OVERTIME_STORAGE_KEY = 'worklog_pro_overtime_v1';
+
         let workLogs = [];
+        let overtimeLogs = [];
         let activeTab = 'dashboard';
         let pendingImportItems = [];
+        let pendingImportOvertimeItems = [];
         let isTargetManuallyEdited = false;
         let isSyncing = false;
         let lastSnapshotSignature = '';
@@ -863,12 +1194,12 @@
             return parsed !== null && getLocalDateStr(parsed) === dateStr;
         }
 
-        // State Kalender (diinisialisasi setelah fungsi getTodayDate tersedia)
+        // State Kalender
         const initialToday = new Date();
         let calCurrentYear = initialToday.getFullYear();
-        let calCurrentMonth = initialToday.getMonth(); // 0 - 11
+        let calCurrentMonth = initialToday.getMonth();
         let selectedCalendarDate = getTodayDate();
-        let calendarDateMode = 'tanggal'; // 'tanggal' | 'target'
+        let calendarDateMode = 'tanggal';
 
         // =========================================================
         // 2. SANITASI XSS & NORMALISASI DATA
@@ -903,7 +1234,18 @@
             return 'Proses';
         }
 
-        // Data contoh simulasi
+        function normalizeOvertimeKeterangan(raw) {
+            const val = String(raw || '').trim();
+            if (val === 'Sudah diajukan' || val === '1. Sudah diajukan') return 'Sudah diajukan';
+            return 'Belum diajukan';
+        }
+
+        function formatHours(num) {
+            const val = Number(num) || 0;
+            return Number.isInteger(val) ? `${val}` : `${val.toFixed(1).replace(/\.0$/, '')}`;
+        }
+
+        // Data contoh simulasi pekerjaan & lembur
         function createSampleData() {
             return [
                 {
@@ -954,6 +1296,25 @@
             ];
         }
 
+        function createSampleOvertimeData() {
+            return [
+                {
+                    id: 'ot-sample-1',
+                    tanggal: getTodayDate(),
+                    uraian: 'Pendampingan troubleshooting sistem kelistrikan darurat shift malam',
+                    durasi: 2.5,
+                    keterangan: 'Belum diajukan'
+                },
+                {
+                    id: 'ot-sample-2',
+                    tanggal: getFutureDate(-2),
+                    uraian: 'Preventive maintenance chiller utama setelah jam operasional',
+                    durasi: 3,
+                    keterangan: 'Sudah diajukan'
+                }
+            ];
+        }
+
         // =========================================================
         // 3. KONEKSI & SINKRONISASI FIREBASE REALTIME DATABASE
         // =========================================================
@@ -975,6 +1336,7 @@
         function saveLocalCache() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(workLogs));
+                localStorage.setItem(OVERTIME_STORAGE_KEY, JSON.stringify(overtimeLogs));
             } catch (err) {
                 console.warn('Cache lokal tidak tersedia:', err);
             }
@@ -982,11 +1344,18 @@
 
         function loadLocalCache() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw !== null) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        workLogs = parsed.map((item, idx) => normalizeRecord(item, `wl-cache-${idx}`));
+                const rawWork = localStorage.getItem(STORAGE_KEY);
+                if (rawWork !== null) {
+                    const parsedWork = JSON.parse(rawWork);
+                    if (Array.isArray(parsedWork)) {
+                        workLogs = parsedWork.map((item, idx) => normalizeRecord(item, `wl-cache-${idx}`));
+                    }
+                }
+                const rawOt = localStorage.getItem(OVERTIME_STORAGE_KEY);
+                if (rawOt !== null) {
+                    const parsedOt = JSON.parse(rawOt);
+                    if (Array.isArray(parsedOt)) {
+                        overtimeLogs = parsedOt.map((item, idx) => normalizeOvertimeRecord(item, `ot-cache-${idx}`));
                     }
                 }
             } catch (err) {
@@ -1007,42 +1376,69 @@
             };
         }
 
+        function normalizeOvertimeRecord(item, fallbackId) {
+            const tgl = isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate();
+            const parsedDurasi = parseFloat(item.durasi);
+            const validDurasi = !isNaN(parsedDurasi) && parsedDurasi > 0 ? Math.min(24, Math.round(parsedDurasi * 100) / 100) : 1;
+            return {
+                id: String(item.id || fallbackId),
+                tanggal: tgl,
+                uraian: String(item.uraian || '').trim(),
+                durasi: validDurasi,
+                keterangan: normalizeOvertimeKeterangan(item.keterangan)
+            };
+        }
+
+        function parseFirebaseCollection(data, normalizer, prefix) {
+            let list = [];
+            if (data && typeof data === 'object') {
+                if (Array.isArray(data)) {
+                    list = data
+                        .filter(item => item && typeof item === 'object')
+                        .map((item, idx) => normalizer(item, `${prefix}-fb-${idx}`));
+                } else {
+                    list = Object.entries(data)
+                        .filter(([, item]) => item && typeof item === 'object')
+                        .map(([key, item]) => normalizer({ ...item, id: item.id || key }, key));
+                }
+            }
+            return list;
+        }
+
         async function syncFromFirebase(silent = true) {
             if (isSyncing) return;
             isSyncing = true;
             if (!silent) setFirebaseStatus('syncing', 'Sinkronisasi...');
 
             try {
-                const response = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' },
-                    cache: 'no-store'
-                });
+                const [workRes, otRes] = await Promise.all([
+                    fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    }),
+                    fetch(`${FIREBASE_OVERTIME_URL}.json`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    })
+                ]);
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
+                if (!workRes.ok || !otRes.ok) {
+                    throw new Error(`HTTP ${workRes.status} / ${otRes.status}`);
                 }
 
-                const data = await response.json();
-                let fetchedList = [];
+                const [workData, otData] = await Promise.all([workRes.json(), otRes.json()]);
 
-                if (data && typeof data === 'object') {
-                    if (Array.isArray(data)) {
-                        fetchedList = data
-                            .filter(item => item && typeof item === 'object')
-                            .map((item, idx) => normalizeRecord(item, `wl-fb-${idx}`));
-                    } else {
-                        fetchedList = Object.entries(data)
-                            .filter(([, item]) => item && typeof item === 'object')
-                            .map(([key, item]) => normalizeRecord({ ...item, id: item.id || key }, key));
-                    }
-                }
+                const fetchedWork = parseFirebaseCollection(workData, normalizeRecord, 'wl')
+                    .filter(item => item.uraian && item.workOrder);
+                const fetchedOt = parseFirebaseCollection(otData, normalizeOvertimeRecord, 'ot')
+                    .filter(item => item.uraian && item.durasi > 0);
 
-                fetchedList = fetchedList.filter(item => item.uraian && item.workOrder);
-
-                const newSignature = JSON.stringify(fetchedList);
+                const newSignature = JSON.stringify({ w: fetchedWork, o: fetchedOt });
                 if (newSignature !== lastSnapshotSignature || !silent) {
-                    workLogs = fetchedList;
+                    workLogs = fetchedWork;
+                    overtimeLogs = fetchedOt;
                     lastSnapshotSignature = newSignature;
                     saveLocalCache();
                     refreshAllViews();
@@ -1050,7 +1446,7 @@
 
                 setFirebaseStatus('online', 'Firebase Aktif');
                 if (!silent) {
-                    showToast('Data berhasil disinkronkan dari Firebase');
+                    showToast('Data pekerjaan & lembur berhasil disinkronkan');
                 }
             } catch (err) {
                 console.error('Gagal mengambil data dari Firebase:', err);
@@ -1063,6 +1459,7 @@
             }
         }
 
+        // Helper CRUD Firebase untuk WorkLogs
         async function firebasePutRecord(item) {
             const response = await fetch(`${FIREBASE_WORKLOGS_URL}/${encodeURIComponent(item.id)}.json`, {
                 method: 'PUT',
@@ -1103,6 +1500,47 @@
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
         }
 
+        // Helper CRUD Firebase untuk OvertimeLogs
+        async function firebasePutOvertime(item) {
+            const response = await fetch(`${FIREBASE_OVERTIME_URL}/${encodeURIComponent(item.id)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        }
+
+        async function firebasePatchOvertime(id, partialData) {
+            const response = await fetch(`${FIREBASE_OVERTIME_URL}/${encodeURIComponent(id)}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(partialData)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        }
+
+        async function firebaseDeleteOvertime(id) {
+            const response = await fetch(`${FIREBASE_OVERTIME_URL}/${encodeURIComponent(id)}.json`, {
+                method: 'DELETE'
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+
+        async function firebaseReplaceAllOvertime(recordsArray) {
+            const payloadMap = {};
+            recordsArray.forEach(item => {
+                payloadMap[item.id] = item;
+            });
+            const response = await fetch(`${FIREBASE_OVERTIME_URL}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payloadMap)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+
         // =========================================================
         // 4. INISIALISASI & EVENT DELEGATION GLOBAL
         // =========================================================
@@ -1114,10 +1552,8 @@
             switchTab('dashboard');
             refreshIcons();
 
-            // Ambil data real-time pertama kali dari Firebase
             await syncFromFirebase(true);
 
-            // Auto-sync setiap 6 detik agar perubahan di HP langsung muncul di Laptop & sebaliknya
             setInterval(() => {
                 if (document.visibilityState === 'visible') {
                     syncFromFirebase(true);
@@ -1136,7 +1572,6 @@
             if (fullDateEl) fullDateEl.textContent = now.toLocaleDateString('id-ID', fullOpt);
         }
 
-        // Event delegation aman untuk mencegah masalah karakter khusus pada ID/teks
         function setupEventDelegation() {
             document.addEventListener('click', (e) => {
                 const editBtn = e.target.closest('[data-action="edit"]');
@@ -1159,6 +1594,20 @@
                     if (id) quickChangeStatus(id, 'Selesai');
                     return;
                 }
+
+                const editOtBtn = e.target.closest('[data-action="edit-overtime"]');
+                if (editOtBtn) {
+                    const id = editOtBtn.getAttribute('data-id');
+                    if (id) openOvertimeModal(id);
+                    return;
+                }
+
+                const deleteOtBtn = e.target.closest('[data-action="delete-overtime"]');
+                if (deleteOtBtn) {
+                    const id = deleteOtBtn.getAttribute('data-id');
+                    if (id) promptDeleteOvertime(id);
+                    return;
+                }
             });
 
             document.addEventListener('change', (e) => {
@@ -1166,6 +1615,13 @@
                 if (statusSelect) {
                     const id = statusSelect.getAttribute('data-id');
                     if (id) quickChangeStatus(id, statusSelect.value);
+                    return;
+                }
+
+                const otStatusSelect = e.target.closest('[data-action="change-ot-status"]');
+                if (otStatusSelect) {
+                    const id = otStatusSelect.getAttribute('data-id');
+                    if (id) quickChangeOvertimeStatus(id, otStatusSelect.value);
                 }
             });
         }
@@ -1174,15 +1630,15 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeModal();
+                    closeOvertimeModal();
                     closeConfirmModal();
                     closeImportModal();
                 }
             });
         }
 
-        // Mengunci scroll halaman di belakang modal (penting di layar HP)
         function updateBodyScrollLock() {
-            const anyOpen = ['workModal', 'confirmModal', 'importModal'].some(id => {
+            const anyOpen = ['workModal', 'overtimeModal', 'confirmModal', 'importModal'].some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
             });
@@ -1190,12 +1646,59 @@
         }
 
         // =========================================================
-        // 5. SISTEM NAVIGASI TAB (TOP NAV & BOTTOM NAV)
+        // 5. SISTEM NAVIGASI TAB & AKSI UTAMA KONTEKSTUAL
         // =========================================================
+        function handleContextualPrimaryAction() {
+            if (activeTab === 'overtime') {
+                openOvertimeModal();
+            } else {
+                openModal();
+            }
+        }
+
+        function updatePrimaryActionButtons() {
+            const desktopBtn = document.getElementById('desktopPrimaryActionBtn');
+            const desktopLabel = document.getElementById('desktopPrimaryActionLabel');
+            const mobileFabBtn = document.getElementById('mobileFabBtn');
+            const mobileFabLabel = document.getElementById('mobileFabLabel');
+
+            if (activeTab === 'overtime') {
+                if (desktopBtn) {
+                    desktopBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/20');
+                    desktopBtn.classList.add('bg-violet-600', 'hover:bg-violet-700', 'shadow-violet-600/20');
+                }
+                if (desktopLabel) desktopLabel.textContent = 'Catat Lembur';
+                if (mobileFabBtn) {
+                    mobileFabBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/35');
+                    mobileFabBtn.classList.add('bg-violet-600', 'hover:bg-violet-700', 'shadow-violet-600/35');
+                }
+                if (mobileFabLabel) {
+                    mobileFabLabel.textContent = 'Lembur+';
+                    mobileFabLabel.classList.remove('text-indigo-600');
+                    mobileFabLabel.classList.add('text-violet-600');
+                }
+            } else {
+                if (desktopBtn) {
+                    desktopBtn.classList.remove('bg-violet-600', 'hover:bg-violet-700', 'shadow-violet-600/20');
+                    desktopBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/20');
+                }
+                if (desktopLabel) desktopLabel.textContent = 'Catat Pekerjaan';
+                if (mobileFabBtn) {
+                    mobileFabBtn.classList.remove('bg-violet-600', 'hover:bg-violet-700', 'shadow-violet-600/35');
+                    mobileFabBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/35');
+                }
+                if (mobileFabLabel) {
+                    mobileFabLabel.textContent = 'Tambah';
+                    mobileFabLabel.classList.remove('text-violet-600');
+                    mobileFabLabel.classList.add('text-indigo-600');
+                }
+            }
+        }
+
         function switchTab(tabName) {
             activeTab = tabName;
 
-            ['dashboard', 'tasks', 'calendar', 'reports'].forEach(view => {
+            ['dashboard', 'tasks', 'overtime', 'calendar', 'reports'].forEach(view => {
                 const el = document.getElementById(`view-${view}`);
                 if (el) {
                     if (view === tabName) {
@@ -1230,6 +1733,7 @@
                 }
             });
 
+            updatePrimaryActionButtons();
             refreshAllViews();
         }
 
@@ -1243,6 +1747,7 @@
         function refreshAllViews() {
             updateDashboardAndReports();
             renderWorkLogs();
+            renderOvertimeLogs();
             renderCalendar();
             refreshIcons();
         }
@@ -1299,6 +1804,13 @@
             return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">1. Proses</span>`;
         }
 
+        function getOvertimeStatusSelectClass(status) {
+            if (status === 'Sudah diajukan') {
+                return 'bg-emerald-50 text-emerald-700 border-emerald-200 focus:ring-emerald-500/20';
+            }
+            return 'bg-amber-50 text-amber-700 border-amber-200 focus:ring-amber-500/20';
+        }
+
         // =========================================================
         // 7. RENDER DASHBOARD & LAPORAN
         // =========================================================
@@ -1312,7 +1824,15 @@
             const selesai = workLogs.filter(w => w.keterangan === 'Selesai').length;
             const aktifCount = proses + pending;
 
-            // Badge Navigasi (Jumlah Tugas Aktif)
+            // Statistik Lembur
+            const otTotalCount = overtimeLogs.length;
+            const otTotalHours = overtimeLogs.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+            const otSubmittedList = overtimeLogs.filter(o => o.keterangan === 'Sudah diajukan');
+            const otPendingList = overtimeLogs.filter(o => o.keterangan === 'Belum diajukan');
+            const otSubmittedHours = otSubmittedList.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+            const otPendingHours = otPendingList.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+
+            // Badge Navigasi (Jumlah Tugas Aktif & Lembur Belum Diajukan)
             const topBadge = document.getElementById('topNavBadge');
             const bottomBadge = document.getElementById('bottomNavBadge');
             if (topBadge) topBadge.textContent = aktifCount;
@@ -1321,12 +1841,26 @@
                 bottomBadge.classList.toggle('hidden', aktifCount === 0);
             }
 
-            // Statistik Dashboard
+            const topOtBadge = document.getElementById('topOvertimeBadge');
+            const bottomOtBadge = document.getElementById('bottomOvertimeBadge');
+            if (topOtBadge) topOtBadge.textContent = otPendingList.length;
+            if (bottomOtBadge) {
+                bottomOtBadge.textContent = otPendingList.length;
+                bottomOtBadge.classList.toggle('hidden', otPendingList.length === 0);
+            }
+
+            // Statistik Dashboard Pekerjaan
             document.getElementById('statTotal').textContent = total;
             document.getElementById('statUrgent').textContent = urgent;
             document.getElementById('statProses').textContent = proses;
             document.getElementById('statPending').textContent = pending;
             document.getElementById('statSelesai').textContent = selesai;
+
+            // Widget Lembur di Dashboard
+            document.getElementById('dashOvertimePendingPill').textContent = `${otPendingList.length} Belum diajukan`;
+            document.getElementById('dashOvertimeTotalHours').textContent = `${formatHours(otTotalHours)} Jam`;
+            document.getElementById('dashOvertimeTotalCount').textContent = otTotalCount;
+            document.getElementById('dashOvertimeSubmittedHours').textContent = `${formatHours(otSubmittedHours)} Jam`;
 
             // Progress Bar Penyelesaian
             const percent = total === 0 ? 0 : Math.round((selesai / total) * 100);
@@ -1336,14 +1870,18 @@
 
             // Rekap Halaman Laporan
             const pct = (val) => total === 0 ? 0 : Math.round((val / total) * 100);
-            document.getElementById('recapUrgent').textContent = `${urgent} Pekerjaan (${pct(urgent)}%)`;
-            document.getElementById('recapRutin').textContent = `${rutin} Pekerjaan (${pct(rutin)}%)`;
-            document.getElementById('recapBelumDikerjakan').textContent = `${belumDikerjakan} Pekerjaan (${pct(belumDikerjakan)}%)`;
-            document.getElementById('recapProses').textContent = `${proses} Pekerjaan (${pct(proses)}%)`;
-            document.getElementById('recapPending').textContent = `${pending} Pekerjaan (${pct(pending)}%)`;
-            document.getElementById('recapSelesai').textContent = `${selesai} Pekerjaan (${pct(selesai)}%)`;
+            document.getElementById('recapUrgent').textContent = `${urgent} (${pct(urgent)}%)`;
+            document.getElementById('recapRutin').textContent = `${rutin} (${pct(rutin)}%)`;
+            document.getElementById('recapBelumDikerjakan').textContent = `${belumDikerjakan} (${pct(belumDikerjakan)}%)`;
+            document.getElementById('recapProses').textContent = `${proses} (${pct(proses)}%)`;
+            document.getElementById('recapPending').textContent = `${pending} (${pct(pending)}%)`;
+            document.getElementById('recapSelesai').textContent = `${selesai} (${pct(selesai)}%)`;
 
-            // Daftar Perhatian Utama di Dashboard (Tugas belum selesai, diurutkan: Overdue -> Urgent -> Target terdekat)
+            document.getElementById('recapOtSubmitted').textContent = `${formatHours(otSubmittedHours)} Jam (${otSubmittedList.length})`;
+            document.getElementById('recapOtPending').textContent = `${formatHours(otPendingHours)} Jam (${otPendingList.length})`;
+            document.getElementById('recapOtTotal').textContent = `${formatHours(otTotalHours)} Jam (${otTotalCount})`;
+
+            // Daftar Perhatian Utama di Dashboard
             const priorityTasks = workLogs
                 .filter(w => w.keterangan !== 'Selesai')
                 .sort((a, b) => {
@@ -1547,6 +2085,322 @@
         }
 
         // =========================================================
+        // 8B. RENDER & CRUD PENCATATAN LEMBUR (OVERTIME)
+        // =========================================================
+        function setOvertimeStatusFilter(status) {
+            const select = document.getElementById('otFilterStatus');
+            if (select) {
+                select.value = status;
+                renderOvertimeLogs();
+            }
+        }
+
+        function resetOvertimeFilters() {
+            document.getElementById('otSearchInput').value = '';
+            document.getElementById('otFilterStatus').value = 'ALL';
+            document.getElementById('otFilterMonth').value = '';
+            renderOvertimeLogs();
+        }
+
+        function renderOvertimeLogs() {
+            const totalCount = overtimeLogs.length;
+            const totalHours = overtimeLogs.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+            const submittedItems = overtimeLogs.filter(o => o.keterangan === 'Sudah diajukan');
+            const pendingItems = overtimeLogs.filter(o => o.keterangan === 'Belum diajukan');
+            const submittedHours = submittedItems.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+            const pendingHours = pendingItems.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+
+            // Update 3 kartu ringkasan atas di halaman Lembur
+            document.getElementById('otStatTotalHours').textContent = `${formatHours(totalHours)} Jam`;
+            document.getElementById('otStatTotalCount').textContent = `${totalCount} catatan lembur`;
+            document.getElementById('otStatSubmittedHours').textContent = `${formatHours(submittedHours)} Jam`;
+            document.getElementById('otStatSubmittedCount').textContent = `${submittedItems.length} catatan lembur`;
+            document.getElementById('otStatPendingHours').textContent = `${formatHours(pendingHours)} Jam`;
+            document.getElementById('otStatPendingCount').textContent = `${pendingItems.length} catatan lembur`;
+
+            // Filter
+            const searchQuery = (document.getElementById('otSearchInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('otFilterStatus')?.value || 'ALL';
+            const monthFilter = document.getElementById('otFilterMonth')?.value || '';
+
+            const filtered = overtimeLogs
+                .filter(item => {
+                    const matchSearch = item.uraian.toLowerCase().includes(searchQuery);
+                    const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
+                    const matchMonth = !monthFilter || item.tanggal.startsWith(monthFilter);
+                    return matchSearch && matchStatus && matchMonth;
+                })
+                .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+            const visibleHours = filtered.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
+            document.getElementById('otVisibleCount').textContent = filtered.length;
+            document.getElementById('otVisibleHours').textContent = `${formatHours(visibleHours)} Jam`;
+
+            const desktopBody = document.getElementById('otDesktopTableBody');
+            const mobileContainer = document.getElementById('otMobileCardContainer');
+            const emptyState = document.getElementById('otEmptyState');
+
+            if (filtered.length === 0) {
+                desktopBody.innerHTML = '';
+                mobileContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                refreshIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 1. Desktop Table Lembur
+            desktopBody.innerHTML = filtered.map(item => {
+                const safeId = escapeHTML(item.id);
+                const rowBg = item.keterangan === 'Sudah diajukan' ? 'bg-emerald-50/20 hover:bg-slate-50' : 'hover:bg-slate-50';
+                return `
+                    <tr class="${rowBg} transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-700 text-xs font-semibold">
+                            ${formatTanggalID(item.tanggal)}
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-800 font-medium leading-relaxed break-words max-w-lg">
+                            ${escapeHTML(item.uraian)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                ${formatHours(item.durasi)} Jam
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <select data-action="change-ot-status" data-id="${safeId}" aria-label="Ubah Keterangan Lembur"
+                                class="text-xs font-semibold px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 ${getOvertimeStatusSelectClass(item.keterangan)}">
+                                <option value="Sudah diajukan" ${item.keterangan === 'Sudah diajukan' ? 'selected' : ''}>1. Sudah diajukan</option>
+                                <option value="Belum diajukan" ${item.keterangan === 'Belum diajukan' ? 'selected' : ''}>2. Belum diajukan</option>
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" data-action="edit-overtime" data-id="${safeId}" title="Edit Lembur" class="p-2 text-slate-500 hover:text-violet-600 hover:bg-violet-50 rounded-xl transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" data-action="delete-overtime" data-id="${safeId}" title="Hapus Lembur" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Mobile Cards Lembur
+            mobileContainer.innerHTML = filtered.map(item => {
+                const safeId = escapeHTML(item.id);
+                const borderAccent = item.keterangan === 'Sudah diajukan'
+                    ? 'border-l-4 border-l-emerald-500'
+                    : 'border-l-4 border-l-amber-500';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 ${borderAccent} p-4 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                                ${formatTanggalID(item.tanggal)}
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                ${formatHours(item.durasi)} Jam
+                            </span>
+                        </div>
+
+                        <p class="text-sm font-medium text-slate-800 leading-relaxed break-words">
+                            ${escapeHTML(item.uraian)}
+                        </p>
+
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <select data-action="change-ot-status" data-id="${safeId}" aria-label="Status Pengajuan Lembur"
+                                class="text-xs font-semibold px-3 py-2 rounded-xl border cursor-pointer focus:outline-none ${getOvertimeStatusSelectClass(item.keterangan)}">
+                                <option value="Sudah diajukan" ${item.keterangan === 'Sudah diajukan' ? 'selected' : ''}>1. Sudah diajukan</option>
+                                <option value="Belum diajukan" ${item.keterangan === 'Belum diajukan' ? 'selected' : ''}>2. Belum diajukan</option>
+                            </select>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-action="edit-overtime" data-id="${safeId}" class="px-3 py-2 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 rounded-xl flex items-center gap-1 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button type="button" data-action="delete-overtime" data-id="${safeId}" aria-label="Hapus Lembur" class="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        function setQuickOvertimeDuration(hours) {
+            const input = document.getElementById('otInputDurasi');
+            if (input) input.value = hours;
+        }
+
+        function openOvertimeModal(editId = null) {
+            const modal = document.getElementById('overtimeModal');
+            const title = document.getElementById('overtimeModalTitle');
+            const form = document.getElementById('overtimeForm');
+            form.reset();
+
+            if (editId) {
+                const item = overtimeLogs.find(o => o.id === editId);
+                if (!item) return;
+
+                title.textContent = 'Edit Catatan Lembur';
+                document.getElementById('overtimeId').value = item.id;
+                document.getElementById('otInputTanggal').value = item.tanggal;
+                document.getElementById('otInputDurasi').value = item.durasi;
+                document.getElementById('otInputUraian').value = item.uraian;
+
+                const radio = document.querySelector(`input[name="otKeterangan"][value="${item.keterangan}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                title.textContent = 'Catat Lembur Baru';
+                document.getElementById('overtimeId').value = '';
+                document.getElementById('otInputTanggal').value = getTodayDate();
+                document.getElementById('otInputDurasi').value = '2';
+
+                const defaultRadio = document.querySelector('input[name="otKeterangan"][value="Belum diajukan"]');
+                if (defaultRadio) defaultRadio.checked = true;
+            }
+
+            modal.classList.remove('hidden');
+            updateBodyScrollLock();
+            refreshIcons();
+
+            setTimeout(() => {
+                document.getElementById('otInputUraian').focus();
+            }, 60);
+        }
+
+        function closeOvertimeModal() {
+            document.getElementById('overtimeModal').classList.add('hidden');
+            updateBodyScrollLock();
+        }
+
+        async function saveOvertimeLog(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('overtimeId').value;
+            const tanggal = document.getElementById('otInputTanggal').value;
+            const durasiRaw = parseFloat(document.getElementById('otInputDurasi').value);
+            const uraian = document.getElementById('otInputUraian').value.trim();
+            const ketEl = document.querySelector('input[name="otKeterangan"]:checked');
+            const keterangan = ketEl ? ketEl.value : 'Belum diajukan';
+
+            if (!tanggal || !uraian || isNaN(durasiRaw) || durasiRaw <= 0) {
+                showToast('Harap isi tanggal, uraian lembur, dan durasi jam yang valid.', 'error');
+                return;
+            }
+
+            const durasi = Math.min(24, Math.round(durasiRaw * 100) / 100);
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+            setFirebaseStatus('syncing', 'Menyimpan...');
+
+            try {
+                if (id) {
+                    const updatedItem = { id, tanggal, uraian, durasi, keterangan };
+                    await firebasePutOvertime(updatedItem);
+
+                    const index = overtimeLogs.findIndex(o => o.id === id);
+                    if (index !== -1) {
+                        overtimeLogs[index] = updatedItem;
+                    }
+                    showToast('Catatan lembur berhasil diperbarui');
+                } else {
+                    const newItem = {
+                        id: 'ot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        tanggal,
+                        uraian,
+                        durasi,
+                        keterangan
+                    };
+                    await firebasePutOvertime(newItem);
+
+                    overtimeLogs.unshift(newItem);
+                    showToast('Catatan lembur baru berhasil disimpan');
+                }
+
+                lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
+                saveLocalCache();
+                setFirebaseStatus('online', 'Firebase Aktif');
+                refreshAllViews();
+                closeOvertimeModal();
+            } catch (err) {
+                console.error('Gagal menyimpan lembur ke Firebase:', err);
+                setFirebaseStatus('offline', 'Gagal Simpan');
+                showToast('Gagal menyimpan catatan lembur ke Firebase.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function quickChangeOvertimeStatus(id, newStatus) {
+            const index = overtimeLogs.findIndex(o => o.id === id);
+            if (index === -1) return;
+
+            const prevStatus = overtimeLogs[index].keterangan;
+            const normalized = normalizeOvertimeKeterangan(newStatus);
+
+            overtimeLogs[index].keterangan = normalized;
+            refreshAllViews();
+            setFirebaseStatus('syncing', 'Memperbarui...');
+
+            try {
+                await firebasePatchOvertime(id, { keterangan: normalized });
+                lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
+                saveLocalCache();
+                setFirebaseStatus('online', 'Firebase Aktif');
+                showToast(`Keterangan lembur diubah menjadi "${normalized}"`);
+            } catch (err) {
+                overtimeLogs[index].keterangan = prevStatus;
+                refreshAllViews();
+                setFirebaseStatus('offline', 'Gagal Update');
+                showToast('Gagal memperbarui keterangan lembur ke Firebase.', 'error');
+            }
+        }
+
+        function promptDeleteOvertime(id) {
+            const item = overtimeLogs.find(o => o.id === id);
+            if (!item) return;
+
+            document.getElementById('confirmModalTitle').textContent = 'Hapus Catatan Lembur?';
+            document.getElementById('confirmModalDesc').textContent = `Catatan lembur tanggal ${formatTanggalID(item.tanggal)} (${formatHours(item.durasi)} Jam) akan dihapus permanen.`;
+
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = async () => {
+                actionBtn.disabled = true;
+                setFirebaseStatus('syncing', 'Menghapus...');
+                try {
+                    await firebaseDeleteOvertime(id);
+                    overtimeLogs = overtimeLogs.filter(o => o.id !== id);
+                    lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
+                    saveLocalCache();
+                    setFirebaseStatus('online', 'Firebase Aktif');
+                    refreshAllViews();
+                    closeConfirmModal();
+                    showToast('Catatan lembur berhasil dihapus');
+                } catch (err) {
+                    console.error('Gagal menghapus lembur di Firebase:', err);
+                    setFirebaseStatus('offline', 'Gagal Hapus');
+                    showToast('Gagal menghapus catatan lembur di Firebase.', 'error');
+                } finally {
+                    actionBtn.disabled = false;
+                }
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+            updateBodyScrollLock();
+        }
+
+        // =========================================================
         // 9. KALENDER INTERAKTIF & PENCATATAN PADA TANGGAL TERPILIH
         // =========================================================
         function setCalendarDateMode(mode) {
@@ -1574,7 +2428,6 @@
                 calCurrentYear += 1;
             }
 
-            // Sinkronisasi tanggal terpilih ke bulan yang sedang dibuka agar panel kanan selalu relevan
             const today = new Date();
             if (calCurrentYear === today.getFullYear() && calCurrentMonth === today.getMonth()) {
                 selectedCalendarDate = getTodayDate();
@@ -1605,13 +2458,11 @@
             const monthDate = new Date(calCurrentYear, calCurrentMonth, 1);
             monthLabel.textContent = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 
-            // Hitung indeks hari pertama (Senin = 0 ... Minggu = 6)
             const firstDayJS = monthDate.getDay();
             const startOffset = (firstDayJS + 6) % 7;
             const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
             const todayStr = getTodayDate();
 
-            // Kelompokkan pekerjaan berdasarkan tanggal (mode: 'tanggal' atau 'target')
             const tasksByDate = {};
             workLogs.forEach(item => {
                 const key = calendarDateMode === 'target' ? item.target : item.tanggal;
@@ -1621,12 +2472,10 @@
 
             let cellsHTML = '';
 
-            // Sel kosong sebelum tanggal 1
             for (let i = 0; i < startOffset; i++) {
                 cellsHTML += `<div class="h-14 sm:h-16 rounded-xl bg-slate-50/40"></div>`;
             }
 
-            // Sel tanggal 1 s/d akhir bulan
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${calCurrentYear}-${String(calCurrentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const tasksOnDay = tasksByDate[dateStr] || [];
@@ -1795,7 +2644,6 @@
         function handleFormDateSync() {
             const tanggalVal = document.getElementById('inputTanggal').value;
             const workId = document.getElementById('workId').value;
-            // Saat tambah baru dan user belum mengubah target secara manual, ikuti tanggal catat
             if (!workId && !isTargetManuallyEdited && tanggalVal) {
                 document.getElementById('inputTarget').value = tanggalVal;
             }
@@ -1872,7 +2720,7 @@
                     showToast('Pekerjaan baru berhasil disimpan ke Firebase');
                 }
 
-                lastSnapshotSignature = JSON.stringify(workLogs);
+                lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                 saveLocalCache();
                 setFirebaseStatus('online', 'Firebase Aktif');
                 refreshAllViews();
@@ -1893,19 +2741,17 @@
             const prevStatus = workLogs[index].keterangan;
             const normalized = normalizeKeterangan(newStatus);
 
-            // Optimistic UI update
             workLogs[index].keterangan = normalized;
             refreshAllViews();
             setFirebaseStatus('syncing', 'Memperbarui...');
 
             try {
                 await firebasePatchRecord(id, { keterangan: normalized });
-                lastSnapshotSignature = JSON.stringify(workLogs);
+                lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                 saveLocalCache();
                 setFirebaseStatus('online', 'Firebase Aktif');
                 showToast(`Status diubah menjadi "${normalized}"`);
             } catch (err) {
-                // Rollback jika gagal
                 workLogs[index].keterangan = prevStatus;
                 refreshAllViews();
                 setFirebaseStatus('offline', 'Gagal Update');
@@ -1930,7 +2776,7 @@
                 try {
                     await firebaseDeleteRecord(id);
                     workLogs = workLogs.filter(w => w.id !== id);
-                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                     saveLocalCache();
                     setFirebaseStatus('online', 'Firebase Aktif');
                     refreshAllViews();
@@ -1951,18 +2797,22 @@
 
         function openClearAllModal() {
             document.getElementById('confirmModalTitle').textContent = 'Hapus Semua Data?';
-            document.getElementById('confirmModalDesc').textContent = 'Seluruh riwayat catatan pekerjaan di server Firebase akan dihapus permanen.';
+            document.getElementById('confirmModalDesc').textContent = 'Seluruh riwayat catatan pekerjaan dan lembur di server Firebase akan dihapus permanen.';
 
             const actionBtn = document.getElementById('confirmActionBtn');
             actionBtn.onclick = async () => {
                 actionBtn.disabled = true;
                 setFirebaseStatus('syncing', 'Menghapus...');
                 try {
-                    const res = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, { method: 'DELETE' });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const [resWork, resOt] = await Promise.all([
+                        fetch(`${FIREBASE_WORKLOGS_URL}.json`, { method: 'DELETE' }),
+                        fetch(`${FIREBASE_OVERTIME_URL}.json`, { method: 'DELETE' })
+                    ]);
+                    if (!resWork.ok || !resOt.ok) throw new Error('HTTP Error');
 
                     workLogs = [];
-                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    overtimeLogs = [];
+                    lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                     saveLocalCache();
                     setFirebaseStatus('online', 'Firebase Aktif');
                     refreshAllViews();
@@ -1997,13 +2847,18 @@
             setFirebaseStatus('syncing', 'Mengunggah...');
             try {
                 const samples = createSampleData();
-                await firebaseReplaceAll(samples);
+                const otSamples = createSampleOvertimeData();
+                await Promise.all([
+                    firebaseReplaceAll(samples),
+                    firebaseReplaceAllOvertime(otSamples)
+                ]);
                 workLogs = samples;
-                lastSnapshotSignature = JSON.stringify(workLogs);
+                overtimeLogs = otSamples;
+                lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                 saveLocalCache();
                 setFirebaseStatus('online', 'Firebase Aktif');
                 refreshAllViews();
-                showToast('Data contoh berhasil diunggah ke Firebase');
+                showToast('Data contoh pekerjaan & lembur berhasil diunggah ke Firebase');
             } catch (err) {
                 console.error('Gagal mengunggah data contoh:', err);
                 setFirebaseStatus('offline', 'Gagal Unggah');
@@ -2012,11 +2867,11 @@
         }
 
         // =========================================================
-        // 12. EKSPOR CSV (UTF-8 BOM) & BACKUP / RESTORE JSON
+        // 12. EKSPOR CSV (PEKERJAAN & LEMBUR) & BACKUP / RESTORE JSON
         // =========================================================
         function exportToCSV() {
             if (workLogs.length === 0) {
-                showToast('Tidak ada data untuk diekspor', 'error');
+                showToast('Tidak ada data pekerjaan untuk diekspor', 'error');
                 return;
             }
 
@@ -2036,7 +2891,6 @@
                 escapeCSV(statusLabel(item.keterangan))
             ]);
 
-            // Tambahkan UTF-8 BOM (\uFEFF) agar Excel mengenali karakter Unicode dengan sempurna
             const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -2047,19 +2901,52 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Laporan CSV berhasil diunduh');
+            showToast('Laporan CSV pekerjaan berhasil diunduh');
+        }
+
+        function exportOvertimeToCSV() {
+            if (overtimeLogs.length === 0) {
+                showToast('Tidak ada data lembur untuk diekspor', 'error');
+                return;
+            }
+
+            const headers = ['No', 'Tanggal', 'Uraian Lembur', 'Durasi (Jam)', 'Keterangan'];
+            const statusLabel = (s) => s === 'Sudah diajukan' ? '1. Sudah diajukan' : '2. Belum diajukan';
+            const escapeCSV = (val) => `"${String(val ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+
+            const sorted = [...overtimeLogs].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+            const rows = sorted.map((item, idx) => [
+                idx + 1,
+                item.tanggal,
+                escapeCSV(item.uraian),
+                formatHours(item.durasi),
+                escapeCSV(statusLabel(item.keterangan))
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Laporan_Lembur_${getTodayDate()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Laporan CSV lembur berhasil diunduh');
         }
 
         function exportToJSON() {
-            if (workLogs.length === 0) {
+            if (workLogs.length === 0 && overtimeLogs.length === 0) {
                 showToast('Tidak ada data untuk dicadangkan', 'error');
                 return;
             }
             const payload = {
                 app: 'WorkLog Pro',
-                version: 1,
+                version: 2,
                 exportedAt: new Date().toISOString(),
-                records: workLogs
+                records: workLogs,
+                overtimeRecords: overtimeLogs
             };
             const dataStr = JSON.stringify(payload, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
@@ -2082,34 +2969,34 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    // Mendukung format array langsung maupun objek wrapper { records: [...] }
-                    const rawList = Array.isArray(parsed)
+                    const rawWorkList = Array.isArray(parsed)
                         ? parsed
-                        : (parsed && Array.isArray(parsed.records) ? parsed.records : null);
+                        : (parsed && Array.isArray(parsed.records) ? parsed.records : []);
+                    const rawOtList = (parsed && Array.isArray(parsed.overtimeRecords))
+                        ? parsed.overtimeRecords
+                        : [];
 
-                    if (!rawList) {
+                    if (!Array.isArray(parsed) && (!parsed || typeof parsed !== 'object')) {
                         throw new Error('Struktur JSON tidak dikenali.');
                     }
 
-                    const normalized = rawList
+                    const normalizedWork = rawWorkList
                         .filter(item => item && typeof item === 'object' && String(item.uraian || '').trim() && String(item.workOrder || item.wo || '').trim())
-                        .map((item, idx) => ({
-                            id: String(item.id || `wl-imp-${Date.now()}-${idx}`),
-                            tanggal: isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate(),
-                            uraian: String(item.uraian).trim(),
-                            jenis: normalizeJenis(item.jenis),
-                            target: isValidDateStr(item.target) ? item.target : (isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate()),
-                            workOrder: String(item.workOrder || item.wo).trim().toUpperCase(),
-                            keterangan: normalizeKeterangan(item.keterangan)
-                        }));
+                        .map((item, idx) => normalizeRecord(item, `wl-imp-${Date.now()}-${idx}`));
 
-                    if (normalized.length === 0) {
+                    const normalizedOt = rawOtList
+                        .filter(item => item && typeof item === 'object' && String(item.uraian || '').trim() && Number(item.durasi) > 0)
+                        .map((item, idx) => normalizeOvertimeRecord(item, `ot-imp-${Date.now()}-${idx}`));
+
+                    if (normalizedWork.length === 0 && normalizedOt.length === 0) {
                         showToast('Tidak ditemukan catatan valid di file JSON tersebut.', 'error');
                         return;
                     }
 
-                    pendingImportItems = normalized;
-                    document.getElementById('importSummaryText').textContent = `Ditemukan ${normalized.length} catatan pekerjaan valid di dalam file.`;
+                    pendingImportItems = normalizedWork;
+                    pendingImportOvertimeItems = normalizedOt;
+                    document.getElementById('importSummaryText').textContent =
+                        `Ditemukan ${normalizedWork.length} catatan pekerjaan & ${normalizedOt.length} catatan lembur valid.`;
                     document.getElementById('importModal').classList.remove('hidden');
                     updateBodyScrollLock();
                 } catch (err) {
@@ -2124,7 +3011,7 @@
         }
 
         async function executeImport(mode) {
-            if (!pendingImportItems || pendingImportItems.length === 0) {
+            if (pendingImportItems.length === 0 && pendingImportOvertimeItems.length === 0) {
                 closeImportModal();
                 return;
             }
@@ -2132,40 +3019,70 @@
             setFirebaseStatus('syncing', 'Mengimpor...');
             try {
                 if (mode === 'replace') {
-                    const updatedList = [...pendingImportItems];
-                    await firebaseReplaceAll(updatedList);
-                    workLogs = updatedList;
-                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    const updatedWork = [...pendingImportItems];
+                    const updatedOt = [...pendingImportOvertimeItems];
+                    await Promise.all([
+                        firebaseReplaceAll(updatedWork),
+                        firebaseReplaceAllOvertime(updatedOt)
+                    ]);
+                    workLogs = updatedWork;
+                    overtimeLogs = updatedOt;
+                    lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                     saveLocalCache();
                     setFirebaseStatus('online', 'Firebase Aktif');
                     refreshAllViews();
                     closeImportModal();
-                    showToast(`${workLogs.length} data berhasil dipulihkan ke Firebase`);
+                    showToast(`${workLogs.length} tugas & ${overtimeLogs.length} lembur berhasil dipulihkan`);
                 } else {
-                    const existingIds = new Set(workLogs.map(w => w.id));
-                    const patchPayload = {};
-                    let addedCount = 0;
+                    const existingWorkIds = new Set(workLogs.map(w => w.id));
+                    const workPatch = {};
+                    let addedWork = 0;
 
                     pendingImportItems.forEach(item => {
-                        if (!existingIds.has(item.id)) {
-                            patchPayload[item.id] = item;
+                        if (!existingWorkIds.has(item.id)) {
+                            workPatch[item.id] = item;
                             workLogs.push(item);
-                            existingIds.add(item.id);
-                            addedCount++;
+                            existingWorkIds.add(item.id);
+                            addedWork++;
                         }
                     });
 
-                    if (addedCount > 0) {
-                        const res = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
+                    const existingOtIds = new Set(overtimeLogs.map(o => o.id));
+                    const otPatch = {};
+                    let addedOt = 0;
+
+                    pendingImportOvertimeItems.forEach(item => {
+                        if (!existingOtIds.has(item.id)) {
+                            otPatch[item.id] = item;
+                            overtimeLogs.push(item);
+                            existingOtIds.add(item.id);
+                            addedOt++;
+                        }
+                    });
+
+                    const tasks = [];
+                    if (addedWork > 0) {
+                        tasks.push(fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
                             method: 'PATCH',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(patchPayload)
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        lastSnapshotSignature = JSON.stringify(workLogs);
+                            body: JSON.stringify(workPatch)
+                        }));
+                    }
+                    if (addedOt > 0) {
+                        tasks.push(fetch(`${FIREBASE_OVERTIME_URL}.json`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(otPatch)
+                        }));
+                    }
+
+                    if (tasks.length > 0) {
+                        const responses = await Promise.all(tasks);
+                        if (responses.some(r => !r.ok)) throw new Error('HTTP Error');
+                        lastSnapshotSignature = JSON.stringify({ w: workLogs, o: overtimeLogs });
                         saveLocalCache();
                         refreshAllViews();
-                        showToast(`${addedCount} catatan baru berhasil digabungkan ke Firebase`);
+                        showToast(`${addedWork} tugas & ${addedOt} lembur baru digabungkan`);
                     } else {
                         showToast('Semua catatan dalam file sudah ada di server Firebase');
                     }
@@ -2178,6 +3095,7 @@
                 showToast('Gagal mengunggah data impor ke Firebase.', 'error');
             } finally {
                 pendingImportItems = [];
+                pendingImportOvertimeItems = [];
             }
         }
 
