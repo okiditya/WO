@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>WorkLog Pro - Aplikasi Pencatatan Pekerjaan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Safe area & padding bawah agar konten mobile tidak tertutup Bottom Navigation Bar */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .main-bottom-space {
+            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        }
+        @media (min-width: 768px) {
+            .main-bottom-space {
+                padding-bottom: 2.5rem;
+            }
+        }
+        /* Animasi perpindahan tab halus */
+        .tab-view {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar halus pada daftar agenda kalender */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col main-bottom-space">
+
+    <!-- TOP NAVIGATION BAR (Elegan di Desktop/Laptop & Header Ringkas di Mobile) -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div onclick="switchTab('dashboard')" class="flex items-center gap-2.5 cursor-pointer group select-none">
+                <div class="bg-indigo-600 group-hover:bg-indigo-700 text-white p-2 rounded-xl shadow-sm transition">
+                    <i data-lucide="clipboard-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">WorkLog Pro</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Pencatatan & Monitoring Pekerjaan</p>
+                </div>
+            </div>
+
+            <!-- DESKTOP TOP NAVIGATION TABS (Tampil di layar >= md / Laptop) -->
+            <nav aria-label="Navigasi Utama Desktop" class="hidden md:flex items-center bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
+                <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="list-todo" class="w-4 h-4"></i>
+                    <span>Daftar Tugas</span>
+                    <span id="topNavBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+                </button>
+                <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    <span>Kalender</span>
+                </button>
+                <button type="button" onclick="switchTab('reports')" data-nav="reports" class="top-nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Laporan & Data</span>
+                </button>
+            </nav>
+
+            <!-- Tombol Aksi Cepat Kanan -->
+            <div class="flex items-center gap-2">
+                <!-- Indikator Status Koneksi Firebase -->
+                <button type="button" onclick="syncFromFirebase(false)" title="Klik untuk sinkronisasi manual dengan Firebase"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-xl border border-slate-200/80 transition cursor-pointer">
+                    <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="fbStatusText" class="hidden sm:inline">Menghubungkan...</span>
+                    <span class="sm:hidden">Cloud</span>
+                </button>
+
+                <!-- Indikator Tanggal Hari Ini di Mobile -->
+                <span id="headerDateBadge" class="md:hidden text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-xl"></span>
+
+                <!-- Tombol Tambah Pekerjaan (Desktop) -->
+                <button onclick="openModal()" type="button" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-[0.98] shadow-sm shadow-indigo-600/20 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Catat Pekerjaan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA (Multi-Tab Views) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: DASHBOARD / RINGKASAN                             -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="tab-view space-y-6">
+            <!-- Greeting & Progress Bar Penyelesaian -->
+            <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-lg shadow-indigo-900/10 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-indigo-100">
+                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                            <span id="dashboardFullDate">Hari Ini</span>
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Ringkasan Progres Pekerjaan</h2>
+                        <p class="text-xs sm:text-sm text-indigo-100/90 max-w-xl">Pantau status Work Order harian, prioritas pekerjaan Urgent, dan target penyelesaian secara real-time.</p>
+                    </div>
+
+                    <!-- Progress Card -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:min-w-[260px]">
+                        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                            <span class="text-indigo-100">Tingkat Penyelesaian</span>
+                            <span id="completionPercent" class="text-base font-extrabold text-white">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900/40 rounded-full overflow-hidden">
+                            <div id="completionBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="completionSubtext" class="text-[11px] text-indigo-200 mt-2">0 dari 0 pekerjaan selesai</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Statistik 5 Kategori -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Total Pekerjaan -->
+                <div onclick="goToFilteredTasks('ALL', 'ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Pekerjaan</p>
+                        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Jenis: 1. Urgent -->
+                <div onclick="goToFilteredTasks('Urgent', 'ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-rose-600">1. Urgent</p>
+                        <p id="statUrgent" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Status: 1. Proses -->
+                <div onclick="goToFilteredTasks('ALL', 'Proses')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-amber-600">1. Proses</p>
+                        <p id="statProses" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Status: 2. Pending -->
+                <div onclick="goToFilteredTasks('ALL', 'Pending')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-orange-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-orange-600">2. Pending</p>
+                        <p id="statPending" class="text-2xl font-extrabold text-orange-600 mt-1">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                        <i data-lucide="pause-circle" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Status: 3. Selesai -->
+                <div onclick="goToFilteredTasks('ALL', 'Selesai')" class="col-span-2 sm:col-span-1 cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-emerald-600">3. Selesai</p>
+                        <p id="statSelesai" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Prioritas Tinggi (Urgent & Mendekati/Melewati Deadline) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Perhatian Utama (Urgent & Tenggat Terdekat)</h3>
+                    </div>
+                    <button type="button" onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+                        <span>Lihat Semua</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="priorityListContainer" class="divide-y divide-slate-100">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: DAFTAR PEKERJAAN (TABEL & CARD VIEW)              -->
+        <!-- ========================================================= -->
+        <section id="view-tasks" class="tab-view hidden space-y-5">
+            <!-- Header Halaman Daftar Tugas -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daftar Pekerjaan & Work Order</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Kelola status, cari nomor WO, atau perbarui rincian pekerjaan.</p>
+                </div>
+                <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                    Menampilkan <strong id="visibleCount" class="text-indigo-600">0</strong> catatan
+                </span>
+            </div>
+
+            <!-- Filter & Pencarian Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- Search Input -->
+                    <div class="md:col-span-5 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderWorkLogs()" placeholder="Cari uraian pekerjaan atau nomor WO..." 
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                    </div>
+
+                    <!-- Filter Jenis Pekerjaan -->
+                    <div class="md:col-span-3">
+                        <select id="filterJenis" onchange="renderWorkLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                            <option value="ALL">Jenis: Semua</option>
+                            <option value="Urgent">1. Urgent</option>
+                            <option value="Rutin">2. Rutin</option>
+                            <option value="Belum Dikerjakan">3. Belum Dikerjakan</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Keterangan / Status -->
+                    <div class="md:col-span-3">
+                        <select id="filterStatus" onchange="renderWorkLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                            <option value="ALL">Keterangan: Semua</option>
+                            <option value="Proses">1. Proses</option>
+                            <option value="Pending">2. Pending</option>
+                            <option value="Selesai">3. Selesai</option>
+                        </select>
+                    </div>
+
+                    <!-- Reset Filter -->
+                    <div class="md:col-span-1 flex">
+                        <button type="button" onclick="resetFilters()" title="Reset Filter" class="w-full py-2.5 px-3 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span class="md:hidden">Reset Filter</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAMPILAN DESKTOP / LAPTOP: Tabel Rapi (Hidden di layar < md) -->
+            <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4 w-32">Tanggal</th>
+                                <th class="py-3.5 px-4 w-36">Work Order</th>
+                                <th class="py-3.5 px-4">Uraian Pekerjaan</th>
+                                <th class="py-3.5 px-4 w-40">Jenis</th>
+                                <th class="py-3.5 px-4 w-40">Target Selesai</th>
+                                <th class="py-3.5 px-4 w-36">Keterangan</th>
+                                <th class="py-3.5 px-4 w-28 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAMPILAN MOBILE / HP: Card View Nyaman Disentuh (Tampil di < md) -->
+            <div id="mobileCardContainer" class="md:hidden space-y-3">
+                <!-- Diisi via JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto">
+                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800">Tidak ada catatan ditemukan</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">Belum ada pekerjaan yang sesuai dengan filter saat ini. Tekan tombol tambah untuk mulai mencatat pekerjaan.</p>
+                <div class="pt-2">
+                    <button type="button" onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Pekerjaan Baru</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: KALENDER INTERAKTIF & JADWAL PEKERJAAN            -->
+        <!-- ========================================================= -->
+        <section id="view-calendar" class="tab-view hidden space-y-5">
+            <!-- Header & Filter Mode Kalender -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kalender & Jadwal Pekerjaan</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Pilih tanggal untuk melihat agenda atau mencatat pekerjaan baru pada tanggal tersebut.</p>
+                </div>
+
+                <!-- Toggle Basis Tanggal (Tanggal Pencatatan vs Target Selesai) -->
+                <div class="inline-flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-xs self-start sm:self-auto">
+                    <button type="button" onclick="setCalendarDateMode('tanggal')" id="calModeTanggal" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition">
+                        Tanggal Catat
+                    </button>
+                    <button type="button" onclick="setCalendarDateMode('target')" id="calModeTarget" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Target Selesai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Kalender Kiri (7 Kolom) & Detail Tanggal Kanan (5 Kolom) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- PANEL KALENDER BULANAN -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+                    <!-- Navigasi Bulan -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                                <i data-lucide="calendar" class="w-5 h-5"></i>
+                            </div>
+                            <h3 id="calendarMonthLabel" class="text-base sm:text-lg font-bold text-slate-900">Bulan Tahun</h3>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="goToTodayCalendar()" class="px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">
+                                Hari Ini
+                            </button>
+                            <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Bulan Sebelumnya" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="changeCalendarMonth(1)" aria-label="Bulan Berikutnya" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Header Nama Hari (Senin - Minggu) -->
+                    <div class="grid grid-cols-7 text-center border-b border-slate-100 pb-2">
+                        <span class="text-xs font-bold text-slate-500">Sen</span>
+                        <span class="text-xs font-bold text-slate-500">Sel</span>
+                        <span class="text-xs font-bold text-slate-500">Rab</span>
+                        <span class="text-xs font-bold text-slate-500">Kam</span>
+                        <span class="text-xs font-bold text-slate-500">Jum</span>
+                        <span class="text-xs font-bold text-indigo-500">Sab</span>
+                        <span class="text-xs font-bold text-rose-500">Min</span>
+                    </div>
+
+                    <!-- Grid Tanggal -->
+                    <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+
+                    <!-- Legenda Indikator Kalender -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Urgent Aktif
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-purple-500"></span> Belum Dikerjakan
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Proses / Pending
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Selesai
+                            </span>
+                        </div>
+                        <span class="text-slate-400">Ketuk tanggal untuk detail</span>
+                    </div>
+                </div>
+
+                <!-- PANEL DETAIL TANGGAL TERPILIH -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <!-- Header Tanggal Terpilih -->
+                    <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span id="selectedDateBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">
+                                    Tanggal Terpilih
+                                </span>
+                                <h3 id="selectedDateFullTitle" class="text-base sm:text-lg font-bold text-slate-900">-</h3>
+                                <p id="selectedDateSubInfo" class="text-xs text-slate-500 mt-0.5">0 pekerjaan tercatat</p>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Catat Pekerjaan Langsung pada Tanggal Ini -->
+                        <button type="button" onclick="openModalForSelectedDate()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] rounded-xl shadow-sm shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span>Catat Pekerjaan di Tanggal Ini</span>
+                        </button>
+                    </div>
+
+                    <!-- Daftar Pekerjaan pada Tanggal Terpilih -->
+                    <div id="calendarSelectedTasksList" class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto custom-scrollbar">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: LAPORAN, EKSPOR & MANAJEMEN DATA                  -->
+        <!-- ========================================================= -->
+        <section id="view-reports" class="tab-view hidden space-y-6">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Laporan & Manajemen Data</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Unduh laporan Excel (CSV) atau cadangkan data untuk dipindahkan antara Laptop dan HP.</p>
+            </div>
+
+            <!-- Rekapitulasi Per Kategori (2 Kolom: Jenis Pekerjaan & Keterangan) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rekap Jenis Pekerjaan -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <i data-lucide="tag" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekap Berdasarkan Jenis Pekerjaan</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+                            <span class="font-semibold text-rose-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 1. Urgent
+                            </span>
+                            <span id="recapUrgent" class="font-extrabold text-rose-700 text-base">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+                            <span class="font-semibold text-blue-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Rutin
+                            </span>
+                            <span id="recapRutin" class="font-extrabold text-blue-700 text-base">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 border border-purple-100">
+                            <span class="font-semibold text-purple-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Belum Dikerjakan
+                            </span>
+                            <span id="recapBelumDikerjakan" class="font-extrabold text-purple-700 text-base">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rekap Status / Keterangan -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <i data-lucide="check-square" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekap Berdasarkan Keterangan / Status</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                            <span class="font-semibold text-amber-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Proses
+                            </span>
+                            <span id="recapProses" class="font-extrabold text-amber-700 text-base">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-orange-50/70 border border-orange-100">
+                            <span class="font-semibold text-orange-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> 2. Pending
+                            </span>
+                            <span id="recapPending" class="font-extrabold text-orange-700 text-base">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                            <span class="font-semibold text-emerald-700 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 3. Selesai
+                            </span>
+                            <span id="recapSelesai" class="font-extrabold text-emerald-700 text-base">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fitur Ekspor & Backup -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Export CSV -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Ekspor Laporan Excel (CSV)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Unduh seluruh catatan pekerjaan dalam format tabel CSV (UTF-8 BOM) yang siap dibuka rapi di Microsoft Excel atau Google Sheets.</p>
+                    </div>
+                    <button type="button" onclick="exportToCSV()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh File CSV</span>
+                    </button>
+                </div>
+
+                <!-- Backup JSON -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                            <i data-lucide="smartphone-charging" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Backup Data (JSON)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Simpan cadangan database lokal ke file JSON untuk dikirim ke HP atau laptop lain tanpa kehilangan data.</p>
+                    </div>
+                    <button type="button" onclick="exportToJSON()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Backup JSON</span>
+                    </button>
+                </div>
+
+                <!-- Restore JSON -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="folder-up" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Impor / Pulihkan Data</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Muat file backup <code class="bg-slate-100 px-1 rounded">.json</code> dari perangkat lain (pilih mode Gabungkan atau Timpa data).</p>
+                    </div>
+                    <label class="w-full py-2.5 px-4 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Pilih File Backup JSON</span>
+                        <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportFileSelect(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Utilitas Database (Data Contoh & Reset) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">Utilitas Database Server (Firebase)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Terhubung ke <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px] text-indigo-700">workorder-a47ad-default-rtdb.asia-southeast1.firebasedatabase.app</code>. Muat ulang data simulasi atau bersihkan database server.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="loadSampleData()" class="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Isi Data Contoh</span>
+                    </button>
+                    <button type="button" onclick="openClearAllModal()" class="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Semua Data</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (Menempel di bawah di HP)    -->
+    <!-- ========================================================= -->
+    <nav aria-label="Navigasi Bawah Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
+        <div class="grid grid-cols-5 h-16 items-center px-1">
+            <!-- Tab 1: Dashboard -->
+            <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Dashboard</span>
+            </button>
+
+            <!-- Tab 2: Daftar Tugas -->
+            <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
+                <div class="relative">
+                    <i data-lucide="list-todo" class="w-5 h-5"></i>
+                    <span id="bottomNavBadge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[16px] h-[16px] text-[9px] font-bold bg-indigo-600 text-white rounded-full flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[10px] font-semibold">Tugas</span>
+            </button>
+
+            <!-- Tab 3: Tombol Tambah Baru Menonjol (FAB Style) -->
+            <div class="flex flex-col items-center justify-center h-full">
+                <button onclick="openModal()" type="button" aria-label="Tambah Pekerjaan Baru" class="-mt-6 w-13 h-13 p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center border-4 border-white transition">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </button>
+                <span class="text-[10px] font-semibold text-indigo-600 mt-0.5">Tambah</span>
+            </div>
+
+            <!-- Tab 4: Kalender -->
+            <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Kalender</span>
+            </button>
+
+            <!-- Tab 5: Laporan / Ekspor -->
+            <button type="button" onclick="switchTab('reports')" data-nav="reports" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Laporan</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL FORM TAMBAH / EDIT PEKERJAAN                        -->
+    <!-- ========================================================= -->
+    <div id="workModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modalTitle" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div onclick="closeModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
+            <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-lg border border-slate-200">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+                            <i data-lucide="file-edit" class="w-4 h-4"></i>
+                        </div>
+                        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Catat Pekerjaan Baru</h3>
+                    </div>
+                    <button onclick="closeModal()" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form id="workForm" onsubmit="saveWorkLog(event)" class="p-5 space-y-4">
+                    <input type="hidden" id="workId">
+
+                    <!-- 1. Tanggal & 5. Work Order -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tanggal <span class="text-rose-500">*</span></label>
+                            <input type="date" id="inputTanggal" onchange="handleFormDateSync()" required
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        </div>
+
+                        <div>
+                            <label for="inputWorkOrder" class="block text-xs font-semibold text-slate-700 mb-1.5">5. Work Order (WO) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="inputWorkOrder" required maxlength="50" placeholder="Contoh: WO-2026-001"
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 uppercase font-mono">
+                        </div>
+                    </div>
+
+                    <!-- 2. Uraian Pekerjaan -->
+                    <div>
+                        <label for="inputUraian" class="block text-xs font-semibold text-slate-700 mb-1.5">2. Uraian Pekerjaan <span class="text-rose-500">*</span></label>
+                        <textarea id="inputUraian" rows="3" required maxlength="1000" placeholder="Tuliskan detail pekerjaan yang dilakukan..."
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+                    </div>
+
+                    <!-- 3. Jenis Pekerjaan (Radio Cards) -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Jenis Pekerjaan <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="jenisPekerjaan" value="Urgent" class="peer sr-only" required>
+                                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="flame" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                                    <span class="text-xs font-semibold">1. Urgent</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="jenisPekerjaan" value="Rutin" class="peer sr-only" checked>
+                                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="repeat" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                                    <span class="text-xs font-semibold">2. Rutin</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="jenisPekerjaan" value="Belum Dikerjakan" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-700 flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="circle-dashed" class="w-4 h-4 text-purple-500 shrink-0"></i>
+                                    <span class="text-xs font-semibold whitespace-nowrap">3. Belum Dikerjakan</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 4. Target Selesai & 6. Keterangan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inputTarget" class="block text-xs font-semibold text-slate-700 mb-1.5">4. Target Selesai <span class="text-rose-500">*</span></label>
+                            <input type="date" id="inputTarget" onchange="checkTargetDateWarning()" required
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <p id="targetDateWarning" class="hidden text-[11px] text-amber-600 font-medium mt-1 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Target selesai lebih awal dari tanggal catat.</span>
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="inputKeterangan" class="block text-xs font-semibold text-slate-700 mb-1.5">6. Keterangan <span class="text-rose-500">*</span></label>
+                            <select id="inputKeterangan" required
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-semibold">
+                                <option value="Proses">1. Proses</option>
+                                <option value="Pending">2. Pending</option>
+                                <option value="Selesai">3. Selesai</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer Buttons -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan Catatan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL KONFIRMASI HAPUS (Single Item / Clear All)          -->
+    <!-- ========================================================= -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div onclick="closeConfirmModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-4">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
+                    <p id="confirmModalDesc" class="text-xs sm:text-sm text-slate-500 mt-1 break-words">Apakah Anda yakin ingin menghapus data ini?</p>
+                </div>
+                <div class="flex items-center justify-center gap-2.5 pt-2">
+                    <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button type="button" id="confirmActionBtn" class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
+                        Ya, Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL PILIHAN IMPOR JSON (MERGE ATAU REPLACE)             -->
+    <!-- ========================================================= -->
+    <div id="importModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div onclick="closeImportModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="database-backup" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Impor Cadangan JSON</h3>
+                        <p id="importSummaryText" class="text-xs text-slate-500 mt-0.5">Ditemukan 0 catatan valid di dalam file backup.</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/80 leading-relaxed">
+                    Pilih metode impor data ke perangkat ini:
+                </p>
+                <div class="space-y-2.5">
+                    <button type="button" onclick="executeImport('merge')" class="w-full p-3 text-left rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 transition flex items-start gap-3">
+                        <i data-lucide="git-merge" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm font-bold text-indigo-900">Gabungkan Data (Merge)</p>
+                            <p class="text-xs text-indigo-700/80">Menambahkan catatan baru tanpa menghapus data yang sudah ada saat ini.</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="executeImport('replace')" class="w-full p-3 text-left rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 transition flex items-start gap-3">
+                        <i data-lucide="refresh-cw" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm font-bold text-amber-900">Timpa Semua Data (Replace)</p>
+                            <p class="text-xs text-amber-700/80">Mengganti seluruh data di perangkat ini dengan isi file backup.</p>
+                        </div>
+                    </button>
+                </div>
+                <div class="pt-1 flex justify-end">
+                    <button type="button" onclick="closeImportModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        Batal Impor
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium max-w-xs sm:max-w-sm">
+            <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toastMessage">Berhasil disimpan</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+    <!-- ========================================================= -->
+    <script>
+        const FIREBASE_BASE_URL = 'https://workorder-a47ad-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const FIREBASE_WORKLOGS_URL = `${FIREBASE_BASE_URL}/workLogs`;
+        const STORAGE_KEY = 'worklog_pro_data_v1';
+        let workLogs = [];
+        let activeTab = 'dashboard';
+        let pendingImportItems = [];
+        let isTargetManuallyEdited = false;
+        let isSyncing = false;
+        let lastSnapshotSignature = '';
+
+        // =========================================================
+        // 1. HELPER TANGGAL LOKAL (BEBAS BUG OFF-BY-ONE TIMEZONE)
+        // =========================================================
+        function getLocalDateStr(dateObj = new Date()) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getTodayDate() {
+            return getLocalDateStr(new Date());
+        }
+
+        function getFutureDate(daysToAdd) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysToAdd);
+            return getLocalDateStr(d);
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return null;
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return null;
+            const y = Number(parts[0]);
+            const m = Number(parts[1]);
+            const d = Number(parts[2]);
+            if (!y || !m || !d) return null;
+            return new Date(y, m - 1, d);
+        }
+
+        function isValidDateStr(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+            const parsed = parseLocalDate(dateStr);
+            return parsed !== null && getLocalDateStr(parsed) === dateStr;
+        }
+
+        // State Kalender (diinisialisasi setelah fungsi getTodayDate tersedia)
+        const initialToday = new Date();
+        let calCurrentYear = initialToday.getFullYear();
+        let calCurrentMonth = initialToday.getMonth(); // 0 - 11
+        let selectedCalendarDate = getTodayDate();
+        let calendarDateMode = 'tanggal'; // 'tanggal' | 'target'
+
+        // =========================================================
+        // 2. SANITASI XSS & NORMALISASI DATA
+        // =========================================================
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function normalizeJenis(raw) {
+            const val = String(raw || '').trim();
+            if (val === 'Urgent' || val === '1. Urgent') return 'Urgent';
+            if (val === 'Belum Dikerjakan' || val === '3. Belum Dikerjakan') return 'Belum Dikerjakan';
+            return 'Rutin';
+        }
+
+        function normalizeKeterangan(raw) {
+            const val = String(raw || '').trim();
+            if (val === 'Pending' || val === '2. Pending') return 'Pending';
+            if (val === 'Selesai' || val === '3. Selesai') return 'Selesai';
+            return 'Proses';
+        }
+
+        // Data contoh simulasi
+        function createSampleData() {
+            return [
+                {
+                    id: 'wl-sample-1',
+                    tanggal: getTodayDate(),
+                    uraian: 'Perbaikan kebocoran pipa pendingin utama di Ruang Server Lantai 2',
+                    jenis: 'Urgent',
+                    target: getTodayDate(),
+                    workOrder: 'WO-2026-081',
+                    keterangan: 'Proses'
+                },
+                {
+                    id: 'wl-sample-2',
+                    tanggal: getTodayDate(),
+                    uraian: 'Pengecekan rutin panel listrik distribusi dan pencatatan beban harian',
+                    jenis: 'Rutin',
+                    target: getTodayDate(),
+                    workOrder: 'WO-2026-082',
+                    keterangan: 'Selesai'
+                },
+                {
+                    id: 'wl-sample-3',
+                    tanggal: getFutureDate(-1),
+                    uraian: 'Penggantian filter udara unit AHU Gedung B (menunggu kedatangan sparepart)',
+                    jenis: 'Rutin',
+                    target: getFutureDate(2),
+                    workOrder: 'WO-2026-083',
+                    keterangan: 'Pending'
+                },
+                {
+                    id: 'wl-sample-4',
+                    tanggal: getFutureDate(-2),
+                    uraian: 'Kalibrasi sensor suhu otomatis ruang produksi utama',
+                    jenis: 'Urgent',
+                    target: getFutureDate(-1),
+                    workOrder: 'WO-2026-079',
+                    keterangan: 'Proses'
+                },
+                {
+                    id: 'wl-sample-5',
+                    tanggal: getTodayDate(),
+                    uraian: 'Inspeksi jalur kabel jaringan cadangan dan pelabelan patch panel Gudang C',
+                    jenis: 'Belum Dikerjakan',
+                    target: getFutureDate(3),
+                    workOrder: 'WO-2026-084',
+                    keterangan: 'Pending'
+                }
+            ];
+        }
+
+        // =========================================================
+        // 3. KONEKSI & SINKRONISASI FIREBASE REALTIME DATABASE
+        // =========================================================
+        function setFirebaseStatus(state, label) {
+            const dot = document.getElementById('fbStatusDot');
+            const text = document.getElementById('fbStatusText');
+            if (!dot || !text) return;
+
+            text.textContent = label;
+            if (state === 'online') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (state === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            }
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(workLogs));
+            } catch (err) {
+                console.warn('Cache lokal tidak tersedia:', err);
+            }
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        workLogs = parsed.map((item, idx) => normalizeRecord(item, `wl-cache-${idx}`));
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal membaca cache lokal:', err);
+            }
+        }
+
+        function normalizeRecord(item, fallbackId) {
+            const tgl = isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate();
+            return {
+                id: String(item.id || fallbackId),
+                tanggal: tgl,
+                uraian: String(item.uraian || '').trim(),
+                jenis: normalizeJenis(item.jenis),
+                target: isValidDateStr(item.target) ? item.target : tgl,
+                workOrder: String(item.workOrder || item.wo || '').trim().toUpperCase(),
+                keterangan: normalizeKeterangan(item.keterangan)
+            };
+        }
+
+        async function syncFromFirebase(silent = true) {
+            if (isSyncing) return;
+            isSyncing = true;
+            if (!silent) setFirebaseStatus('syncing', 'Sinkronisasi...');
+
+            try {
+                const response = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                let fetchedList = [];
+
+                if (data && typeof data === 'object') {
+                    if (Array.isArray(data)) {
+                        fetchedList = data
+                            .filter(item => item && typeof item === 'object')
+                            .map((item, idx) => normalizeRecord(item, `wl-fb-${idx}`));
+                    } else {
+                        fetchedList = Object.entries(data)
+                            .filter(([, item]) => item && typeof item === 'object')
+                            .map(([key, item]) => normalizeRecord({ ...item, id: item.id || key }, key));
+                    }
+                }
+
+                fetchedList = fetchedList.filter(item => item.uraian && item.workOrder);
+
+                const newSignature = JSON.stringify(fetchedList);
+                if (newSignature !== lastSnapshotSignature || !silent) {
+                    workLogs = fetchedList;
+                    lastSnapshotSignature = newSignature;
+                    saveLocalCache();
+                    refreshAllViews();
+                }
+
+                setFirebaseStatus('online', 'Firebase Aktif');
+                if (!silent) {
+                    showToast('Data berhasil disinkronkan dari Firebase');
+                }
+            } catch (err) {
+                console.error('Gagal mengambil data dari Firebase:', err);
+                setFirebaseStatus('offline', 'Offline (Cache)');
+                if (!silent) {
+                    showToast('Gagal terhubung ke Firebase. Cek koneksi atau Rules database.', 'error');
+                }
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        async function firebasePutRecord(item) {
+            const response = await fetch(`${FIREBASE_WORKLOGS_URL}/${encodeURIComponent(item.id)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        }
+
+        async function firebasePatchRecord(id, partialData) {
+            const response = await fetch(`${FIREBASE_WORKLOGS_URL}/${encodeURIComponent(id)}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(partialData)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        }
+
+        async function firebaseDeleteRecord(id) {
+            const response = await fetch(`${FIREBASE_WORKLOGS_URL}/${encodeURIComponent(id)}.json`, {
+                method: 'DELETE'
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+
+        async function firebaseReplaceAll(recordsArray) {
+            const payloadMap = {};
+            recordsArray.forEach(item => {
+                payloadMap[item.id] = item;
+            });
+            const response = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payloadMap)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+
+        // =========================================================
+        // 4. INISIALISASI & EVENT DELEGATION GLOBAL
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateHeaderDates();
+            loadLocalCache();
+            setupEventDelegation();
+            setupKeyboardShortcuts();
+            switchTab('dashboard');
+            refreshIcons();
+
+            // Ambil data real-time pertama kali dari Firebase
+            await syncFromFirebase(true);
+
+            // Auto-sync setiap 6 detik agar perubahan di HP langsung muncul di Laptop & sebaliknya
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    syncFromFirebase(true);
+                }
+            }, 6000);
+        });
+
+        function updateHeaderDates() {
+            const now = new Date();
+            const shortOpt = { day: '2-digit', month: 'short', year: 'numeric' };
+            const fullOpt = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+
+            const headerBadge = document.getElementById('headerDateBadge');
+            const fullDateEl = document.getElementById('dashboardFullDate');
+            if (headerBadge) headerBadge.textContent = now.toLocaleDateString('id-ID', shortOpt);
+            if (fullDateEl) fullDateEl.textContent = now.toLocaleDateString('id-ID', fullOpt);
+        }
+
+        // Event delegation aman untuk mencegah masalah karakter khusus pada ID/teks
+        function setupEventDelegation() {
+            document.addEventListener('click', (e) => {
+                const editBtn = e.target.closest('[data-action="edit"]');
+                if (editBtn) {
+                    const id = editBtn.getAttribute('data-id');
+                    if (id) openModal(id);
+                    return;
+                }
+
+                const deleteBtn = e.target.closest('[data-action="delete"]');
+                if (deleteBtn) {
+                    const id = deleteBtn.getAttribute('data-id');
+                    if (id) promptDeleteSingle(id);
+                    return;
+                }
+
+                const quickDoneBtn = e.target.closest('[data-action="quick-done"]');
+                if (quickDoneBtn) {
+                    const id = quickDoneBtn.getAttribute('data-id');
+                    if (id) quickChangeStatus(id, 'Selesai');
+                    return;
+                }
+            });
+
+            document.addEventListener('change', (e) => {
+                const statusSelect = e.target.closest('[data-action="change-status"]');
+                if (statusSelect) {
+                    const id = statusSelect.getAttribute('data-id');
+                    if (id) quickChangeStatus(id, statusSelect.value);
+                }
+            });
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeConfirmModal();
+                    closeImportModal();
+                }
+            });
+        }
+
+        // Mengunci scroll halaman di belakang modal (penting di layar HP)
+        function updateBodyScrollLock() {
+            const anyOpen = ['workModal', 'confirmModal', 'importModal'].some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            document.body.classList.toggle('overflow-hidden', anyOpen);
+        }
+
+        // =========================================================
+        // 5. SISTEM NAVIGASI TAB (TOP NAV & BOTTOM NAV)
+        // =========================================================
+        function switchTab(tabName) {
+            activeTab = tabName;
+
+            ['dashboard', 'tasks', 'calendar', 'reports'].forEach(view => {
+                const el = document.getElementById(`view-${view}`);
+                if (el) {
+                    if (view === tabName) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Style Desktop Top Nav
+            document.querySelectorAll('.top-nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === tabName;
+                if (isTarget) {
+                    btn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                } else {
+                    btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
+                }
+            });
+
+            // Style Mobile Bottom Nav
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === tabName;
+                if (isTarget) {
+                    btn.classList.add('text-indigo-600');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    btn.classList.remove('text-indigo-600');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+
+            refreshAllViews();
+        }
+
+        function goToFilteredTasks(jenis, status) {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterJenis').value = jenis;
+            document.getElementById('filterStatus').value = status;
+            switchTab('tasks');
+        }
+
+        function refreshAllViews() {
+            updateDashboardAndReports();
+            renderWorkLogs();
+            renderCalendar();
+            refreshIcons();
+        }
+
+        // =========================================================
+        // 6. FORMATTER & BADGE HELPER
+        // =========================================================
+        function formatTanggalID(dateStr) {
+            const d = parseLocalDate(dateStr);
+            if (!d) return '-';
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function formatTanggalLengkapID(dateStr) {
+            const d = parseLocalDate(dateStr);
+            if (!d) return '-';
+            return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function isOverdue(targetStr, status) {
+            if (status === 'Selesai' || !targetStr) return false;
+            return targetStr < getTodayDate();
+        }
+
+        function getJenisBadge(jenis) {
+            if (jenis === 'Urgent') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> 1. Urgent
+                </span>`;
+            }
+            if (jenis === 'Belum Dikerjakan') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> 3. Belum Dikerjakan
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> 2. Rutin
+            </span>`;
+        }
+
+        function getStatusSelectClass(status) {
+            if (status === 'Selesai') return 'bg-emerald-50 text-emerald-700 border-emerald-200 focus:ring-emerald-500/20';
+            if (status === 'Pending') return 'bg-orange-50 text-orange-700 border-orange-200 focus:ring-orange-500/20';
+            return 'bg-amber-50 text-amber-700 border-amber-200 focus:ring-amber-500/20';
+        }
+
+        function getStatusBadgeReadonly(status) {
+            if (status === 'Selesai') {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">3. Selesai</span>`;
+            }
+            if (status === 'Pending') {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">2. Pending</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">1. Proses</span>`;
+        }
+
+        // =========================================================
+        // 7. RENDER DASHBOARD & LAPORAN
+        // =========================================================
+        function updateDashboardAndReports() {
+            const total = workLogs.length;
+            const urgent = workLogs.filter(w => w.jenis === 'Urgent').length;
+            const rutin = workLogs.filter(w => w.jenis === 'Rutin').length;
+            const belumDikerjakan = workLogs.filter(w => w.jenis === 'Belum Dikerjakan').length;
+            const proses = workLogs.filter(w => w.keterangan === 'Proses').length;
+            const pending = workLogs.filter(w => w.keterangan === 'Pending').length;
+            const selesai = workLogs.filter(w => w.keterangan === 'Selesai').length;
+            const aktifCount = proses + pending;
+
+            // Badge Navigasi (Jumlah Tugas Aktif)
+            const topBadge = document.getElementById('topNavBadge');
+            const bottomBadge = document.getElementById('bottomNavBadge');
+            if (topBadge) topBadge.textContent = aktifCount;
+            if (bottomBadge) {
+                bottomBadge.textContent = aktifCount;
+                bottomBadge.classList.toggle('hidden', aktifCount === 0);
+            }
+
+            // Statistik Dashboard
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statUrgent').textContent = urgent;
+            document.getElementById('statProses').textContent = proses;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statSelesai').textContent = selesai;
+
+            // Progress Bar Penyelesaian
+            const percent = total === 0 ? 0 : Math.round((selesai / total) * 100);
+            document.getElementById('completionPercent').textContent = `${percent}%`;
+            document.getElementById('completionBar').style.width = `${percent}%`;
+            document.getElementById('completionSubtext').textContent = `${selesai} dari ${total} pekerjaan telah selesai`;
+
+            // Rekap Halaman Laporan
+            const pct = (val) => total === 0 ? 0 : Math.round((val / total) * 100);
+            document.getElementById('recapUrgent').textContent = `${urgent} Pekerjaan (${pct(urgent)}%)`;
+            document.getElementById('recapRutin').textContent = `${rutin} Pekerjaan (${pct(rutin)}%)`;
+            document.getElementById('recapBelumDikerjakan').textContent = `${belumDikerjakan} Pekerjaan (${pct(belumDikerjakan)}%)`;
+            document.getElementById('recapProses').textContent = `${proses} Pekerjaan (${pct(proses)}%)`;
+            document.getElementById('recapPending').textContent = `${pending} Pekerjaan (${pct(pending)}%)`;
+            document.getElementById('recapSelesai').textContent = `${selesai} Pekerjaan (${pct(selesai)}%)`;
+
+            // Daftar Perhatian Utama di Dashboard (Tugas belum selesai, diurutkan: Overdue -> Urgent -> Target terdekat)
+            const priorityTasks = workLogs
+                .filter(w => w.keterangan !== 'Selesai')
+                .sort((a, b) => {
+                    const aOver = isOverdue(a.target, a.keterangan) ? 1 : 0;
+                    const bOver = isOverdue(b.target, b.keterangan) ? 1 : 0;
+                    if (aOver !== bOver) return bOver - aOver;
+                    if (a.jenis === 'Urgent' && b.jenis !== 'Urgent') return -1;
+                    if (a.jenis !== 'Urgent' && b.jenis === 'Urgent') return 1;
+                    return a.target.localeCompare(b.target);
+                })
+                .slice(0, 5);
+
+            const priorityContainer = document.getElementById('priorityListContainer');
+            if (priorityTasks.length === 0) {
+                priorityContainer.innerHTML = `
+                    <div class="p-8 text-center text-sm text-slate-500">
+                        <p class="font-semibold text-slate-700">Semua pekerjaan telah selesai!</p>
+                        <p class="text-xs mt-1">Tidak ada tugas Urgent atau tertunda yang memerlukan perhatian mendesak.</p>
+                    </div>
+                `;
+            } else {
+                priorityContainer.innerHTML = priorityTasks.map(item => {
+                    const overdue = isOverdue(item.target, item.keterangan);
+                    const safeId = escapeHTML(item.id);
+                    return `
+                        <div class="p-4 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1.5 min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">${escapeHTML(item.workOrder)}</span>
+                                    ${getJenisBadge(item.jenis)}
+                                    ${getStatusBadgeReadonly(item.keterangan)}
+                                    ${overdue ? `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">Terlambat</span>` : ''}
+                                </div>
+                                <p class="text-sm font-medium text-slate-800 line-clamp-2 break-words">${escapeHTML(item.uraian)}</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                                    Target Selesai: <strong class="${overdue ? 'text-rose-600' : 'text-slate-700'}">${formatTanggalID(item.target)}</strong>
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                                <button type="button" data-action="quick-done" data-id="${safeId}" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-200 transition flex items-center gap-1">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>Tandai Selesai</span>
+                                </button>
+                                <button type="button" data-action="edit" data-id="${safeId}" title="Edit Pekerjaan" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // =========================================================
+        // 8. RENDER DAFTAR TUGAS (TABEL DESKTOP & KARTU MOBILE)
+        // =========================================================
+        function renderWorkLogs() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const jenisFilter = document.getElementById('filterJenis').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            const filtered = workLogs
+                .filter(item => {
+                    const matchSearch = item.uraian.toLowerCase().includes(searchQuery) ||
+                                        item.workOrder.toLowerCase().includes(searchQuery);
+                    const matchJenis = jenisFilter === 'ALL' || item.jenis === jenisFilter;
+                    const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
+                    return matchSearch && matchJenis && matchStatus;
+                })
+                .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+            document.getElementById('visibleCount').textContent = filtered.length;
+
+            const desktopBody = document.getElementById('desktopTableBody');
+            const mobileContainer = document.getElementById('mobileCardContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                desktopBody.innerHTML = '';
+                mobileContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                refreshIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 1. Desktop Table Rows
+            desktopBody.innerHTML = filtered.map(item => {
+                const overdue = isOverdue(item.target, item.keterangan);
+                const rowStyle = item.keterangan === 'Selesai' ? 'bg-slate-50/60 text-slate-500' : 'hover:bg-slate-50/90';
+                const textStyle = item.keterangan === 'Selesai' ? 'line-through text-slate-400' : 'text-slate-800 font-medium';
+                const safeId = escapeHTML(item.id);
+
+                return `
+                    <tr class="${rowStyle} transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 text-xs font-medium">
+                            ${formatTanggalID(item.tanggal)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80">
+                                ${escapeHTML(item.workOrder)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 ${textStyle} leading-relaxed break-words max-w-md">
+                            ${escapeHTML(item.uraian)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            ${getJenisBadge(item.jenis)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="text-xs font-medium ${overdue ? 'text-rose-600 font-bold' : 'text-slate-600'}">
+                                ${formatTanggalID(item.target)}
+                            </div>
+                            ${overdue ? `<span class="inline-block mt-0.5 text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">Melewati Target</span>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <select data-action="change-status" data-id="${safeId}" aria-label="Ubah Keterangan"
+                                class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 ${getStatusSelectClass(item.keterangan)}">
+                                <option value="Proses" ${item.keterangan === 'Proses' ? 'selected' : ''}>1. Proses</option>
+                                <option value="Pending" ${item.keterangan === 'Pending' ? 'selected' : ''}>2. Pending</option>
+                                <option value="Selesai" ${item.keterangan === 'Selesai' ? 'selected' : ''}>3. Selesai</option>
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" data-action="edit" data-id="${safeId}" title="Edit" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" data-action="delete" data-id="${safeId}" title="Hapus" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Mobile Cards
+            mobileContainer.innerHTML = filtered.map(item => {
+                const overdue = isOverdue(item.target, item.keterangan);
+                const borderAccent = item.jenis === 'Urgent'
+                    ? 'border-l-4 border-l-rose-500'
+                    : item.jenis === 'Belum Dikerjakan'
+                        ? 'border-l-4 border-l-purple-500'
+                        : 'border-l-4 border-l-blue-500';
+                const textStyle = item.keterangan === 'Selesai' ? 'line-through text-slate-400' : 'text-slate-800';
+                const safeId = escapeHTML(item.id);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 ${borderAccent} p-4 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                                ${escapeHTML(item.workOrder)}
+                            </span>
+                            ${getJenisBadge(item.jenis)}
+                        </div>
+
+                        <p class="text-sm font-medium ${textStyle} leading-relaxed break-words">
+                            ${escapeHTML(item.uraian)}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">Tanggal Catat</span>
+                                <span class="font-medium text-slate-700">${formatTanggalID(item.tanggal)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[11px]">Target Selesai</span>
+                                <span class="font-medium ${overdue ? 'text-rose-600 font-bold' : 'text-slate-700'}">
+                                    ${formatTanggalID(item.target)}
+                                    ${overdue ? ' (Lewat)' : ''}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <select data-action="change-status" data-id="${safeId}" aria-label="Status Pekerjaan"
+                                class="text-xs font-semibold px-3 py-2 rounded-xl border cursor-pointer focus:outline-none ${getStatusSelectClass(item.keterangan)}">
+                                <option value="Proses" ${item.keterangan === 'Proses' ? 'selected' : ''}>1. Proses</option>
+                                <option value="Pending" ${item.keterangan === 'Pending' ? 'selected' : ''}>2. Pending</option>
+                                <option value="Selesai" ${item.keterangan === 'Selesai' ? 'selected' : ''}>3. Selesai</option>
+                            </select>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-action="edit" data-id="${safeId}" class="px-3 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl flex items-center gap-1 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button type="button" data-action="delete" data-id="${safeId}" aria-label="Hapus" class="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        // =========================================================
+        // 9. KALENDER INTERAKTIF & PENCATATAN PADA TANGGAL TERPILIH
+        // =========================================================
+        function setCalendarDateMode(mode) {
+            calendarDateMode = mode;
+            const btnTanggal = document.getElementById('calModeTanggal');
+            const btnTarget = document.getElementById('calModeTarget');
+
+            if (mode === 'tanggal') {
+                btnTanggal.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition';
+                btnTarget.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnTarget.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition';
+                btnTanggal.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            }
+            renderCalendar();
+        }
+
+        function changeCalendarMonth(delta) {
+            calCurrentMonth += delta;
+            if (calCurrentMonth < 0) {
+                calCurrentMonth = 11;
+                calCurrentYear -= 1;
+            } else if (calCurrentMonth > 11) {
+                calCurrentMonth = 0;
+                calCurrentYear += 1;
+            }
+
+            // Sinkronisasi tanggal terpilih ke bulan yang sedang dibuka agar panel kanan selalu relevan
+            const today = new Date();
+            if (calCurrentYear === today.getFullYear() && calCurrentMonth === today.getMonth()) {
+                selectedCalendarDate = getTodayDate();
+            } else {
+                selectedCalendarDate = getLocalDateStr(new Date(calCurrentYear, calCurrentMonth, 1));
+            }
+            renderCalendar();
+        }
+
+        function goToTodayCalendar() {
+            const now = new Date();
+            calCurrentYear = now.getFullYear();
+            calCurrentMonth = now.getMonth();
+            selectedCalendarDate = getTodayDate();
+            renderCalendar();
+        }
+
+        function selectCalendarDate(dateStr) {
+            selectedCalendarDate = dateStr;
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarDaysGrid');
+            const monthLabel = document.getElementById('calendarMonthLabel');
+            if (!grid || !monthLabel) return;
+
+            const monthDate = new Date(calCurrentYear, calCurrentMonth, 1);
+            monthLabel.textContent = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+            // Hitung indeks hari pertama (Senin = 0 ... Minggu = 6)
+            const firstDayJS = monthDate.getDay();
+            const startOffset = (firstDayJS + 6) % 7;
+            const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
+            const todayStr = getTodayDate();
+
+            // Kelompokkan pekerjaan berdasarkan tanggal (mode: 'tanggal' atau 'target')
+            const tasksByDate = {};
+            workLogs.forEach(item => {
+                const key = calendarDateMode === 'target' ? item.target : item.tanggal;
+                if (!tasksByDate[key]) tasksByDate[key] = [];
+                tasksByDate[key].push(item);
+            });
+
+            let cellsHTML = '';
+
+            // Sel kosong sebelum tanggal 1
+            for (let i = 0; i < startOffset; i++) {
+                cellsHTML += `<div class="h-14 sm:h-16 rounded-xl bg-slate-50/40"></div>`;
+            }
+
+            // Sel tanggal 1 s/d akhir bulan
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${calCurrentYear}-${String(calCurrentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const tasksOnDay = tasksByDate[dateStr] || [];
+                const isSelected = dateStr === selectedCalendarDate;
+                const isToday = dateStr === todayStr;
+
+                const hasUrgentActive = tasksOnDay.some(t => t.jenis === 'Urgent' && t.keterangan !== 'Selesai');
+                const hasBelumDikerjakan = tasksOnDay.some(t => t.jenis === 'Belum Dikerjakan' && t.keterangan !== 'Selesai');
+                const hasInProgress = tasksOnDay.some(t => t.keterangan === 'Proses' || t.keterangan === 'Pending');
+                const hasCompleted = tasksOnDay.some(t => t.keterangan === 'Selesai');
+
+                let cellClass = 'bg-white border-slate-200/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40';
+                if (isSelected) {
+                    cellClass = 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-600/20';
+                } else if (isToday) {
+                    cellClass = 'bg-indigo-50/70 border-indigo-400 text-indigo-700 font-bold';
+                }
+
+                let dotsHTML = '';
+                if (tasksOnDay.length > 0) {
+                    const dotBorder = isSelected ? 'ring-1 ring-white/70' : '';
+                    dotsHTML = `<div class="flex items-center justify-center gap-1 mt-1">`;
+                    if (hasUrgentActive) dotsHTML += `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 ${dotBorder}"></span>`;
+                    if (hasBelumDikerjakan) dotsHTML += `<span class="w-1.5 h-1.5 rounded-full bg-purple-500 ${dotBorder}"></span>`;
+                    if (hasInProgress) dotsHTML += `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 ${dotBorder}"></span>`;
+                    if (hasCompleted) dotsHTML += `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 ${dotBorder}"></span>`;
+                    dotsHTML += `</div>`;
+                }
+
+                const countBadge = tasksOnDay.length > 0
+                    ? `<span class="text-[10px] font-bold px-1.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${tasksOnDay.length}</span>`
+                    : '';
+
+                cellsHTML += `
+                    <button type="button" onclick="selectCalendarDate('${dateStr}')"
+                        class="h-14 sm:h-16 p-1.5 rounded-xl border transition flex flex-col justify-between items-center cursor-pointer ${cellClass}">
+                        <div class="w-full flex items-center justify-between px-0.5">
+                            <span class="text-xs sm:text-sm font-bold leading-none">${day}</span>
+                            ${countBadge}
+                        </div>
+                        ${dotsHTML}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = cellsHTML;
+            renderSelectedCalendarTasks(tasksByDate[selectedCalendarDate] || []);
+            refreshIcons();
+        }
+
+        function renderSelectedCalendarTasks(tasks) {
+            const titleEl = document.getElementById('selectedDateFullTitle');
+            const subInfoEl = document.getElementById('selectedDateSubInfo');
+            const badgeEl = document.getElementById('selectedDateBadge');
+            const listEl = document.getElementById('calendarSelectedTasksList');
+
+            titleEl.textContent = formatTanggalLengkapID(selectedCalendarDate);
+            const modeText = calendarDateMode === 'target' ? 'dengan target selesai pada tanggal ini' : 'dicatat pada tanggal ini';
+            subInfoEl.textContent = `${tasks.length} pekerjaan ${modeText}`;
+            badgeEl.textContent = selectedCalendarDate === getTodayDate() ? 'Hari Ini' : 'Tanggal Terpilih';
+
+            if (tasks.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="calendar-off" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Belum ada jadwal pekerjaan</p>
+                        <p class="text-xs text-slate-500">Gunakan tombol di atas untuk mencatat pekerjaan baru pada tanggal ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = tasks.map(item => {
+                const overdue = isOverdue(item.target, item.keterangan);
+                const textStyle = item.keterangan === 'Selesai' ? 'line-through text-slate-400' : 'text-slate-800';
+                const safeId = escapeHTML(item.id);
+                return `
+                    <div class="p-4 hover:bg-slate-50/80 transition space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">${escapeHTML(item.workOrder)}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${getJenisBadge(item.jenis)}
+                                ${getStatusBadgeReadonly(item.keterangan)}
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium ${textStyle} leading-relaxed break-words">${escapeHTML(item.uraian)}</p>
+                        <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+                            <span>
+                                Catat: <strong class="text-slate-700">${formatTanggalID(item.tanggal)}</strong> •
+                                Target: <strong class="${overdue ? 'text-rose-600' : 'text-slate-700'}">${formatTanggalID(item.target)}</strong>
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-action="edit" data-id="${safeId}" title="Edit" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" data-action="delete" data-id="${safeId}" title="Hapus" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openModalForSelectedDate() {
+            openModal(null, selectedCalendarDate);
+        }
+
+        // =========================================================
+        // 10. MODAL FORM TAMBAH & EDIT PEKERJAAN
+        // =========================================================
+        function openModal(editId = null, presetDate = null) {
+            const modal = document.getElementById('workModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('workForm');
+            form.reset();
+            isTargetManuallyEdited = false;
+
+            if (editId) {
+                const item = workLogs.find(w => w.id === editId);
+                if (!item) return;
+
+                title.textContent = 'Edit Catatan Pekerjaan';
+                document.getElementById('workId').value = item.id;
+                document.getElementById('inputTanggal').value = item.tanggal;
+                document.getElementById('inputWorkOrder').value = item.workOrder;
+                document.getElementById('inputUraian').value = item.uraian;
+                document.getElementById('inputTarget').value = item.target;
+                document.getElementById('inputKeterangan').value = item.keterangan;
+
+                const radio = document.querySelector(`input[name="jenisPekerjaan"][value="${item.jenis}"]`);
+                if (radio) radio.checked = true;
+                isTargetManuallyEdited = true;
+            } else {
+                const defaultDate = presetDate || getTodayDate();
+                title.textContent = presetDate
+                    ? `Catat Pekerjaan (${formatTanggalID(presetDate)})`
+                    : 'Catat Pekerjaan Baru';
+                document.getElementById('workId').value = '';
+                document.getElementById('inputTanggal').value = defaultDate;
+                document.getElementById('inputTarget').value = defaultDate;
+                document.getElementById('inputKeterangan').value = 'Proses';
+
+                const defaultRadio = document.querySelector('input[name="jenisPekerjaan"][value="Rutin"]');
+                if (defaultRadio) defaultRadio.checked = true;
+            }
+
+            checkTargetDateWarning();
+            modal.classList.remove('hidden');
+            updateBodyScrollLock();
+            refreshIcons();
+
+            setTimeout(() => {
+                document.getElementById('inputWorkOrder').focus();
+            }, 60);
+        }
+
+        function closeModal() {
+            document.getElementById('workModal').classList.add('hidden');
+            updateBodyScrollLock();
+        }
+
+        function handleFormDateSync() {
+            const tanggalVal = document.getElementById('inputTanggal').value;
+            const workId = document.getElementById('workId').value;
+            // Saat tambah baru dan user belum mengubah target secara manual, ikuti tanggal catat
+            if (!workId && !isTargetManuallyEdited && tanggalVal) {
+                document.getElementById('inputTarget').value = tanggalVal;
+            }
+            checkTargetDateWarning();
+        }
+
+        function checkTargetDateWarning() {
+            const tanggalVal = document.getElementById('inputTanggal').value;
+            const targetVal = document.getElementById('inputTarget').value;
+            const warningEl = document.getElementById('targetDateWarning');
+            if (tanggalVal && targetVal && targetVal < tanggalVal) {
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('input', (e) => {
+            if (e.target && e.target.id === 'inputTarget') {
+                isTargetManuallyEdited = true;
+            }
+        });
+
+        async function saveWorkLog(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('workId').value;
+            const tanggal = document.getElementById('inputTanggal').value;
+            const workOrder = document.getElementById('inputWorkOrder').value.trim().toUpperCase();
+            const uraian = document.getElementById('inputUraian').value.trim();
+            const jenisEl = document.querySelector('input[name="jenisPekerjaan"]:checked');
+            const jenis = jenisEl ? jenisEl.value : 'Rutin';
+            const target = document.getElementById('inputTarget').value;
+            const keterangan = document.getElementById('inputKeterangan').value;
+
+            if (!tanggal || !workOrder || !uraian || !target) {
+                showToast('Harap lengkapi semua kolom wajib tanpa spasi kosong.', 'error');
+                return;
+            }
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+            setFirebaseStatus('syncing', 'Menyimpan...');
+
+            try {
+                if (id) {
+                    const updatedItem = { id, tanggal, uraian, jenis, target, workOrder, keterangan };
+                    await firebasePutRecord(updatedItem);
+
+                    const index = workLogs.findIndex(w => w.id === id);
+                    if (index !== -1) {
+                        workLogs[index] = updatedItem;
+                    }
+                    showToast('Catatan pekerjaan berhasil diperbarui di Firebase');
+                } else {
+                    const newItem = {
+                        id: 'wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        tanggal,
+                        uraian,
+                        jenis,
+                        target,
+                        workOrder,
+                        keterangan
+                    };
+                    await firebasePutRecord(newItem);
+
+                    workLogs.unshift(newItem);
+                    selectedCalendarDate = calendarDateMode === 'target' ? target : tanggal;
+                    const parsedSelected = parseLocalDate(selectedCalendarDate);
+                    if (parsedSelected) {
+                        calCurrentYear = parsedSelected.getFullYear();
+                        calCurrentMonth = parsedSelected.getMonth();
+                    }
+                    showToast('Pekerjaan baru berhasil disimpan ke Firebase');
+                }
+
+                lastSnapshotSignature = JSON.stringify(workLogs);
+                saveLocalCache();
+                setFirebaseStatus('online', 'Firebase Aktif');
+                refreshAllViews();
+                closeModal();
+            } catch (err) {
+                console.error('Gagal menyimpan ke Firebase:', err);
+                setFirebaseStatus('offline', 'Gagal Simpan');
+                showToast('Gagal menyimpan ke server Firebase. Periksa koneksi / Rules.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function quickChangeStatus(id, newStatus) {
+            const index = workLogs.findIndex(w => w.id === id);
+            if (index === -1) return;
+
+            const prevStatus = workLogs[index].keterangan;
+            const normalized = normalizeKeterangan(newStatus);
+
+            // Optimistic UI update
+            workLogs[index].keterangan = normalized;
+            refreshAllViews();
+            setFirebaseStatus('syncing', 'Memperbarui...');
+
+            try {
+                await firebasePatchRecord(id, { keterangan: normalized });
+                lastSnapshotSignature = JSON.stringify(workLogs);
+                saveLocalCache();
+                setFirebaseStatus('online', 'Firebase Aktif');
+                showToast(`Status diubah menjadi "${normalized}"`);
+            } catch (err) {
+                // Rollback jika gagal
+                workLogs[index].keterangan = prevStatus;
+                refreshAllViews();
+                setFirebaseStatus('offline', 'Gagal Update');
+                showToast('Gagal memperbarui status ke server Firebase.', 'error');
+            }
+        }
+
+        // =========================================================
+        // 11. MODAL KONFIRMASI HAPUS (AMAN DARI XSS)
+        // =========================================================
+        function promptDeleteSingle(id) {
+            const item = workLogs.find(w => w.id === id);
+            if (!item) return;
+
+            document.getElementById('confirmModalTitle').textContent = 'Hapus Catatan Pekerjaan?';
+            document.getElementById('confirmModalDesc').textContent = `Catatan Work Order "${item.workOrder}" akan dihapus permanen dari server Firebase.`;
+
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = async () => {
+                actionBtn.disabled = true;
+                setFirebaseStatus('syncing', 'Menghapus...');
+                try {
+                    await firebaseDeleteRecord(id);
+                    workLogs = workLogs.filter(w => w.id !== id);
+                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    saveLocalCache();
+                    setFirebaseStatus('online', 'Firebase Aktif');
+                    refreshAllViews();
+                    closeConfirmModal();
+                    showToast('Catatan berhasil dihapus dari Firebase');
+                } catch (err) {
+                    console.error('Gagal menghapus data di Firebase:', err);
+                    setFirebaseStatus('offline', 'Gagal Hapus');
+                    showToast('Gagal menghapus catatan di server Firebase.', 'error');
+                } finally {
+                    actionBtn.disabled = false;
+                }
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+            updateBodyScrollLock();
+        }
+
+        function openClearAllModal() {
+            document.getElementById('confirmModalTitle').textContent = 'Hapus Semua Data?';
+            document.getElementById('confirmModalDesc').textContent = 'Seluruh riwayat catatan pekerjaan di server Firebase akan dihapus permanen.';
+
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = async () => {
+                actionBtn.disabled = true;
+                setFirebaseStatus('syncing', 'Menghapus...');
+                try {
+                    const res = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, { method: 'DELETE' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                    workLogs = [];
+                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    saveLocalCache();
+                    setFirebaseStatus('online', 'Firebase Aktif');
+                    refreshAllViews();
+                    closeConfirmModal();
+                    showToast('Semua data di Firebase berhasil dikosongkan');
+                } catch (err) {
+                    console.error('Gagal mengosongkan Firebase:', err);
+                    setFirebaseStatus('offline', 'Gagal Hapus');
+                    showToast('Gagal mengosongkan database Firebase.', 'error');
+                } finally {
+                    actionBtn.disabled = false;
+                }
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+            updateBodyScrollLock();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            updateBodyScrollLock();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterJenis').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            renderWorkLogs();
+        }
+
+        async function loadSampleData() {
+            setFirebaseStatus('syncing', 'Mengunggah...');
+            try {
+                const samples = createSampleData();
+                await firebaseReplaceAll(samples);
+                workLogs = samples;
+                lastSnapshotSignature = JSON.stringify(workLogs);
+                saveLocalCache();
+                setFirebaseStatus('online', 'Firebase Aktif');
+                refreshAllViews();
+                showToast('Data contoh berhasil diunggah ke Firebase');
+            } catch (err) {
+                console.error('Gagal mengunggah data contoh:', err);
+                setFirebaseStatus('offline', 'Gagal Unggah');
+                showToast('Gagal mengunggah data contoh ke Firebase.', 'error');
+            }
+        }
+
+        // =========================================================
+        // 12. EKSPOR CSV (UTF-8 BOM) & BACKUP / RESTORE JSON
+        // =========================================================
+        function exportToCSV() {
+            if (workLogs.length === 0) {
+                showToast('Tidak ada data untuk diekspor', 'error');
+                return;
+            }
+
+            const headers = ['No', 'Tanggal', 'Work Order', 'Uraian Pekerjaan', 'Jenis Pekerjaan', 'Target Selesai', 'Keterangan'];
+            const jenisLabel = (j) => j === 'Urgent' ? '1. Urgent' : (j === 'Belum Dikerjakan' ? '3. Belum Dikerjakan' : '2. Rutin');
+            const statusLabel = (s) => s === 'Proses' ? '1. Proses' : (s === 'Pending' ? '2. Pending' : '3. Selesai');
+
+            const escapeCSV = (val) => `"${String(val ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+
+            const rows = workLogs.map((item, idx) => [
+                idx + 1,
+                item.tanggal,
+                escapeCSV(item.workOrder),
+                escapeCSV(item.uraian),
+                escapeCSV(jenisLabel(item.jenis)),
+                item.target,
+                escapeCSV(statusLabel(item.keterangan))
+            ]);
+
+            // Tambahkan UTF-8 BOM (\uFEFF) agar Excel mengenali karakter Unicode dengan sempurna
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Laporan_Pekerjaan_${getTodayDate()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Laporan CSV berhasil diunduh');
+        }
+
+        function exportToJSON() {
+            if (workLogs.length === 0) {
+                showToast('Tidak ada data untuk dicadangkan', 'error');
+                return;
+            }
+            const payload = {
+                app: 'WorkLog Pro',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                records: workLogs
+            };
+            const dataStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Backup_WorkLog_${getTodayDate()}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil disimpan');
+        }
+
+        function handleImportFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Mendukung format array langsung maupun objek wrapper { records: [...] }
+                    const rawList = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.records) ? parsed.records : null);
+
+                    if (!rawList) {
+                        throw new Error('Struktur JSON tidak dikenali.');
+                    }
+
+                    const normalized = rawList
+                        .filter(item => item && typeof item === 'object' && String(item.uraian || '').trim() && String(item.workOrder || item.wo || '').trim())
+                        .map((item, idx) => ({
+                            id: String(item.id || `wl-imp-${Date.now()}-${idx}`),
+                            tanggal: isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate(),
+                            uraian: String(item.uraian).trim(),
+                            jenis: normalizeJenis(item.jenis),
+                            target: isValidDateStr(item.target) ? item.target : (isValidDateStr(item.tanggal) ? item.tanggal : getTodayDate()),
+                            workOrder: String(item.workOrder || item.wo).trim().toUpperCase(),
+                            keterangan: normalizeKeterangan(item.keterangan)
+                        }));
+
+                    if (normalized.length === 0) {
+                        showToast('Tidak ditemukan catatan valid di file JSON tersebut.', 'error');
+                        return;
+                    }
+
+                    pendingImportItems = normalized;
+                    document.getElementById('importSummaryText').textContent = `Ditemukan ${normalized.length} catatan pekerjaan valid di dalam file.`;
+                    document.getElementById('importModal').classList.remove('hidden');
+                    updateBodyScrollLock();
+                } catch (err) {
+                    showToast('File JSON rusak atau format tidak sesuai.', 'error');
+                }
+            };
+            reader.onerror = function() {
+                showToast('Gagal membaca file backup dari perangkat.', 'error');
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        async function executeImport(mode) {
+            if (!pendingImportItems || pendingImportItems.length === 0) {
+                closeImportModal();
+                return;
+            }
+
+            setFirebaseStatus('syncing', 'Mengimpor...');
+            try {
+                if (mode === 'replace') {
+                    const updatedList = [...pendingImportItems];
+                    await firebaseReplaceAll(updatedList);
+                    workLogs = updatedList;
+                    lastSnapshotSignature = JSON.stringify(workLogs);
+                    saveLocalCache();
+                    setFirebaseStatus('online', 'Firebase Aktif');
+                    refreshAllViews();
+                    closeImportModal();
+                    showToast(`${workLogs.length} data berhasil dipulihkan ke Firebase`);
+                } else {
+                    const existingIds = new Set(workLogs.map(w => w.id));
+                    const patchPayload = {};
+                    let addedCount = 0;
+
+                    pendingImportItems.forEach(item => {
+                        if (!existingIds.has(item.id)) {
+                            patchPayload[item.id] = item;
+                            workLogs.push(item);
+                            existingIds.add(item.id);
+                            addedCount++;
+                        }
+                    });
+
+                    if (addedCount > 0) {
+                        const res = await fetch(`${FIREBASE_WORKLOGS_URL}.json`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(patchPayload)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        lastSnapshotSignature = JSON.stringify(workLogs);
+                        saveLocalCache();
+                        refreshAllViews();
+                        showToast(`${addedCount} catatan baru berhasil digabungkan ke Firebase`);
+                    } else {
+                        showToast('Semua catatan dalam file sudah ada di server Firebase');
+                    }
+                    setFirebaseStatus('online', 'Firebase Aktif');
+                    closeImportModal();
+                }
+            } catch (err) {
+                console.error('Gagal impor ke Firebase:', err);
+                setFirebaseStatus('offline', 'Gagal Impor');
+                showToast('Gagal mengunggah data impor ke Firebase.', 'error');
+            } finally {
+                pendingImportItems = [];
+            }
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.add('hidden');
+            updateBodyScrollLock();
+        }
+
+        // =========================================================
+        // 13. TOAST NOTIFICATION
+        // =========================================================
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (type === 'error') {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = 'w-4 h-4 text-rose-400 shrink-0';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle');
+                toastIcon.className = 'w-4 h-4 text-emerald-400 shrink-0';
+            }
+            refreshIcons();
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
