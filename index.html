@@ -2,53 +2,32 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>WorkLog Pro - Aplikasi Pencatatan Pekerjaan & Lembur</title>
-    <!-- Tailwind CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WorkLog Pro - Catatan Pekerjaan & Lembur</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js untuk Grafik Performa -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Safe area & padding bawah agar konten mobile tidak tertutup Bottom Navigation Bar */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
         .pb-safe {
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0.75rem);
         }
-        .main-bottom-space {
-            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        @media (min-width: 768px) {
-            .main-bottom-space {
-                padding-bottom: 2.5rem;
-            }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
-        /* Animasi perpindahan tab halus */
-        .tab-view {
-            animation: fadeIn 0.2s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Scrollbar halus pada daftar agenda kalender */
         .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
+            width: 6px;
+            height: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
             background: transparent;
@@ -57,485 +36,483 @@
             background: #cbd5e1;
             border-radius: 9999px;
         }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col main-bottom-space">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24 md:pb-10">
 
-    <!-- TOP NAVIGATION BAR (Elegan di Desktop/Laptop & Header Ringkas di Mobile) -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <!-- Brand Logo -->
-            <div onclick="switchTab('dashboard')" class="flex items-center gap-2.5 cursor-pointer group select-none shrink-0">
-                <div class="bg-indigo-600 group-hover:bg-indigo-700 text-white p-2 rounded-xl shadow-sm transition">
-                    <i data-lucide="clipboard-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+    <!-- ========================================================= -->
+    <!-- TOP HEADER & DESKTOP NAVIGATION BAR (DIPERBAIKI)          -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 lg:gap-4">
+            
+            <!-- Kiri: Brand Logo -->
+            <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 shrink-0 text-left group focus:outline-none cursor-pointer">
+                <div class="bg-indigo-600 group-hover:bg-indigo-700 text-white p-2 rounded-xl shadow-sm shadow-indigo-600/20 transition">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">WorkLog Pro</h1>
-                    <p class="text-[11px] text-slate-500 hidden lg:block">Pencatatan Pekerjaan & Lembur</p>
+                    <h1 class="text-base sm:text-[17px] font-bold tracking-tight text-slate-900 leading-none">WorkLog Pro</h1>
+                    <p class="text-[11px] text-slate-500 font-medium mt-1 hidden xl:block leading-none">Pekerjaan, Lembur & Jadwal</p>
                 </div>
-            </div>
+            </button>
 
-            <!-- DESKTOP TOP NAVIGATION TABS (Tampil di layar >= md / Laptop) -->
-            <nav aria-label="Navigasi Utama Desktop" class="hidden md:flex items-center bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
-                <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <!-- Tengah: Navigasi Utama (Desktop & Tablet) -->
+            <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard"
+                    class="top-nav-btn whitespace-nowrap px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
                     <span>Dashboard</span>
                 </button>
-                <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i data-lucide="list-todo" class="w-4 h-4"></i>
+
+                <button type="button" onclick="switchTab('tasks')" data-nav="tasks"
+                    class="top-nav-btn whitespace-nowrap px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="list-todo" class="w-4 h-4 shrink-0"></i>
                     <span>Daftar Tugas</span>
-                    <span id="topNavBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+                    <span id="topNavBadge" class="px-1.5 py-0.5 text-[10px] font-bold leading-none rounded-full bg-indigo-100 text-indigo-700">0</span>
                 </button>
-                <button type="button" onclick="switchTab('overtime')" data-nav="overtime" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i data-lucide="timer" class="w-4 h-4"></i>
+
+                <button type="button" onclick="switchTab('overtime')" data-nav="overtime"
+                    class="top-nav-btn whitespace-nowrap px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
                     <span>Lembur</span>
-                    <span id="topOvertimeBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-700 font-bold">0</span>
+                    <span id="topOvertimeBadge" class="px-1.5 py-0.5 text-[10px] font-bold leading-none rounded-full bg-amber-100 text-amber-800">0</span>
                 </button>
-                <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+
+                <button type="button" onclick="switchTab('calendar')" data-nav="calendar"
+                    class="top-nav-btn whitespace-nowrap px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
                     <span>Kalender</span>
                 </button>
-                <button type="button" onclick="switchTab('reports')" data-nav="reports" class="top-nav-btn flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+
+                <button type="button" onclick="switchTab('reports')" data-nav="reports"
+                    class="top-nav-btn whitespace-nowrap px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
                     <span>Laporan</span>
                 </button>
             </nav>
 
-            <!-- Tombol Aksi Cepat Kanan -->
+            <!-- Kanan: Status Firebase, Tanggal & Tombol Aksi Utama -->
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Indikator Status Koneksi Firebase -->
-                <button type="button" onclick="syncFromFirebase(false)" title="Klik untuk sinkronisasi manual dengan Firebase"
-                    class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-xl border border-slate-200/80 transition cursor-pointer">
-                    <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="fbStatusText" class="hidden xl:inline">Menghubungkan...</span>
-                    <span class="xl:hidden">Cloud</span>
+                <!-- Status Sinkronisasi Firebase -->
+                <button type="button" onclick="syncFromFirebase(false)" title="Klik untuk sinkronisasi ulang dari Firebase"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 bg-slate-100/90 hover:bg-indigo-50 px-2.5 py-2 rounded-xl border border-slate-200/80 transition cursor-pointer">
+                    <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <span id="fbStatusText" class="hidden sm:inline whitespace-nowrap">Menghubungkan...</span>
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 opacity-70 shrink-0"></i>
                 </button>
 
-                <!-- Indikator Tanggal Hari Ini di Mobile -->
-                <span id="headerDateBadge" class="md:hidden text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-xl"></span>
+                <!-- Tanggal Hari Ini (Layar Besar) -->
+                <div id="headerDateBadge" class="hidden 2xl:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100/90 px-3 py-2 rounded-xl border border-slate-200/80 whitespace-nowrap">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span id="headerDateText">-</span>
+                </div>
 
-                <!-- Tombol Tambah Pekerjaan / Lembur Kontekstual (Desktop) -->
-                <button id="desktopPrimaryActionBtn" onclick="handleContextualPrimaryAction()" type="button" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-[0.98] shadow-sm shadow-indigo-600/20 transition">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <!-- Tombol Aksi Utama Kontekstual (Desktop & Tablet) -->
+                <button id="desktopPrimaryActionBtn" onclick="handleContextualPrimaryAction()" type="button"
+                    class="hidden md:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs lg:text-sm font-semibold px-3.5 lg:px-4 py-2 rounded-xl shadow-sm shadow-indigo-600/20 transition whitespace-nowrap cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
                     <span id="desktopPrimaryActionLabel">Catat Pekerjaan</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTENT AREA (Multi-Tab Views) -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+    <!-- ========================================================= -->
+    <!-- MAIN CONTENT CONTAINER                                    -->
+    <!-- ========================================================= -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 flex-1">
 
         <!-- ========================================================= -->
-        <!-- VIEW 1: DASHBOARD / RINGKASAN                             -->
+        <!-- VIEW 1: DASHBOARD (RINGKASAN & PRIORITAS)                 -->
         <!-- ========================================================= -->
         <section id="view-dashboard" class="tab-view space-y-6">
-            <!-- Greeting & Progress Bar Penyelesaian -->
-            <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-lg shadow-indigo-900/10 relative overflow-hidden">
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div class="space-y-1.5">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-indigo-100">
-                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-                            <span id="dashboardFullDate">Hari Ini</span>
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Ringkasan Progres Pekerjaan & Lembur</h2>
-                        <p class="text-xs sm:text-sm text-indigo-100/90 max-w-xl">Pantau status Work Order harian, prioritas pekerjaan Urgent, dan akumulasi jam lembur secara real-time.</p>
-                    </div>
-
-                    <!-- Progress Card -->
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:min-w-[260px]">
-                        <div class="flex items-center justify-between text-xs font-semibold mb-2">
-                            <span class="text-indigo-100">Tingkat Penyelesaian</span>
-                            <span id="completionPercent" class="text-base font-extrabold text-white">0%</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-900/40 rounded-full overflow-hidden">
-                            <div id="completionBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                        <p id="completionSubtext" class="text-[11px] text-indigo-200 mt-2">0 dari 0 pekerjaan selesai</p>
-                    </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Ringkasan Pekerjaan</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Pantau progres harian, status Work Order, dan prioritas pekerjaan Anda.</p>
+                </div>
+                <div id="dashboardFullDate" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+                    -
                 </div>
             </div>
 
-            <!-- Kartu Statistik 5 Kategori Pekerjaan -->
+            <!-- 5 Kartu Ringkasan -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                <!-- Total Pekerjaan -->
-                <div onclick="goToFilteredTasks('ALL', 'ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="goToFilteredTasks('ALL', 'ALL')" class="text-left bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:border-indigo-300 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500">Total Pekerjaan</p>
-                        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                        <p class="text-xs font-medium text-slate-500">Total Tugas</p>
+                        <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <div class="p-2.5 bg-slate-100 text-slate-600 rounded-xl">
                         <i data-lucide="layers" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- Jenis: 1. Urgent -->
-                <div onclick="goToFilteredTasks('Urgent', 'ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="goToFilteredTasks('Urgent', 'ALL')" class="text-left bg-white p-4 rounded-2xl border border-rose-200/80 shadow-xs hover:border-rose-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-rose-600">1. Urgent</p>
-                        <p id="statUrgent" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+                        <p class="text-xs font-medium text-rose-600">Urgent</p>
+                        <p id="statUrgent" class="text-2xl font-bold text-rose-700 mt-1">0</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
                         <i data-lucide="flame" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- Status: 1. Proses -->
-                <div onclick="goToFilteredTasks('ALL', 'Proses')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="goToFilteredTasks('ALL', 'Proses')" class="text-left bg-white p-4 rounded-2xl border border-amber-200/80 shadow-xs hover:border-amber-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-amber-600">1. Proses</p>
-                        <p id="statProses" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                        <p class="text-xs font-medium text-amber-600">Proses</p>
+                        <p id="statProses" class="text-2xl font-bold text-amber-700 mt-1">0</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
                         <i data-lucide="clock" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- Status: 2. Pending -->
-                <div onclick="goToFilteredTasks('ALL', 'Pending')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-orange-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="goToFilteredTasks('ALL', 'Pending')" class="text-left bg-white p-4 rounded-2xl border border-orange-200/80 shadow-xs hover:border-orange-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-orange-600">2. Pending</p>
-                        <p id="statPending" class="text-2xl font-extrabold text-orange-600 mt-1">0</p>
+                        <p class="text-xs font-medium text-orange-600">Pending</p>
+                        <p id="statPending" class="text-2xl font-bold text-orange-700 mt-1">0</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                    <div class="p-2.5 bg-orange-50 text-orange-600 rounded-xl">
                         <i data-lucide="pause-circle" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- Status: 3. Selesai -->
-                <div onclick="goToFilteredTasks('ALL', 'Selesai')" class="col-span-2 sm:col-span-1 cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="goToFilteredTasks('ALL', 'Selesai')" class="col-span-2 sm:col-span-1 text-left bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-xs hover:border-emerald-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-emerald-600">3. Selesai</p>
-                        <p id="statSelesai" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                        <p class="text-xs font-medium text-emerald-600">Selesai</p>
+                        <p id="statSelesai" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                         <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
             </div>
 
-            <!-- Widget Ringkasan Lembur di Dashboard -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-start sm:items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
-                        <i data-lucide="timer" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Ringkasan Catatan Lembur</h3>
-                            <span id="dashOvertimePendingPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Belum diajukan</span>
+            <!-- Baris 2: Progres Penyelesaian & Ringkasan Lembur -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600"></i>
+                            <span class="text-sm font-bold text-slate-800">Tingkat Penyelesaian Pekerjaan</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Total akumulasi: <strong id="dashOvertimeTotalHours" class="text-slate-800">0 Jam</strong> (<span id="dashOvertimeTotalCount">0</span> catatan) •
-                            Sudah diajukan: <strong id="dashOvertimeSubmittedHours" class="text-emerald-600">0 Jam</strong>
-                        </p>
+                        <span id="completionPercent" class="text-sm font-extrabold text-indigo-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div id="completionBar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <span id="completionSubtext">0 dari 0 pekerjaan telah selesai</span>
+                        <button type="button" onclick="switchTab('tasks')" class="font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                            <span>Lihat Semua Tugas</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                    <button type="button" onclick="openOvertimeModal()" class="px-3.5 py-2 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>Catat Lembur</span>
-                    </button>
-                    <button type="button" onclick="switchTab('overtime')" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1">
-                        <span>Detail</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                    </button>
+
+                <!-- Widget Ringkas Lembur -->
+                <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-violet-200/80 shadow-xs flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="p-1.5 bg-violet-100 text-violet-700 rounded-lg">
+                                <i data-lucide="timer" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-sm font-bold text-slate-800">Ringkasan Lembur</span>
+                        </div>
+                        <span id="dashOvertimePendingPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Belum diajukan</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">Total Jam</p>
+                            <p id="dashOvertimeTotalHours" class="text-base font-extrabold text-violet-700 mt-0.5">0 Jam</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">Total Sesi</p>
+                            <p id="dashOvertimeTotalCount" class="text-base font-extrabold text-slate-800 mt-0.5">0</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500">Diajukan</p>
+                            <p id="dashOvertimeSubmittedHours" class="text-base font-extrabold text-emerald-600 mt-0.5">0 Jam</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-0.5">
+                        <button type="button" onclick="switchTab('overtime'); openOvertimeModal();" class="font-semibold text-violet-700 hover:underline flex items-center gap-1">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            <span>Catat Lembur Baru</span>
+                        </button>
+                        <button type="button" onclick="switchTab('overtime')" class="font-semibold text-slate-600 hover:text-indigo-600 flex items-center gap-1">
+                            <span>Kelola Lembur</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Daftar Prioritas Tinggi (Urgent & Mendekati/Melewati Deadline) -->
+            <!-- Daftar Tugas Prioritas -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Perhatian Utama (Urgent & Tenggat Terdekat)</h3>
+                        <div class="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Perhatian Utama & Tugas Aktif</h3>
+                            <p class="text-xs text-slate-500">Menampilkan pekerjaan Urgent atau mendekati target selesai.</p>
+                        </div>
                     </div>
-                    <button type="button" onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
-                        <span>Lihat Semua</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    <button type="button" onclick="openModal()" class="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                        + Tambah
                     </button>
                 </div>
-                <div id="priorityListContainer" class="divide-y divide-slate-100">
-                    <!-- Diisi via JavaScript -->
-                </div>
+
+                <div id="priorityListContainer" class="divide-y divide-slate-100"></div>
             </div>
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: DAFTAR PEKERJAAN (DIPISAH STATUS & PER TANGGAL)   -->
+        <!-- VIEW 2: DAFTAR TUGAS (TERPISAH SELESAI & BELUM PER TGL)   -->
         <!-- ========================================================= -->
         <section id="view-tasks" class="tab-view hidden space-y-5">
-            <!-- Header Halaman Daftar Tugas -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daftar Pekerjaan & Work Order</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Dipisahkan otomatis antara pekerjaan yang belum selesai dan sudah selesai per tanggal.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                    <span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
-                        Belum Selesai: <strong id="visibleUnfinishedCount">0</strong>
-                    </span>
-                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
-                        Selesai: <strong id="visibleFinishedCount">0</strong>
-                    </span>
-                    <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1.5 rounded-xl">
-                        Total: <strong id="visibleCount" class="text-indigo-600">0</strong>
-                    </span>
-                </div>
-            </div>
-
-            <!-- Filter & Pencarian Bar -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                    <!-- Search Input -->
-                    <div class="md:col-span-5 relative">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderWorkLogs()" placeholder="Cari uraian pekerjaan atau nomor WO..." 
+                        <input type="text" id="searchInput" oninput="renderWorkLogs()" placeholder="Cari nomor Work Order atau uraian pekerjaan..."
                             class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
                     </div>
 
-                    <!-- Filter Jenis Pekerjaan -->
-                    <div class="md:col-span-3">
-                        <select id="filterJenis" onchange="renderWorkLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
-                            <option value="ALL">Jenis: Semua</option>
+                    <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
+                        <select id="filterJenis" onchange="renderWorkLogs()" aria-label="Filter Jenis Pekerjaan"
+                            class="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-700">
+                            <option value="ALL">Semua Jenis</option>
                             <option value="Urgent">1. Urgent</option>
                             <option value="Rutin">2. Rutin</option>
                             <option value="Belum Dikerjakan">3. Belum Dikerjakan</option>
                         </select>
-                    </div>
 
-                    <!-- Filter Keterangan / Status -->
-                    <div class="md:col-span-3">
-                        <select id="filterStatus" onchange="renderWorkLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
-                            <option value="ALL">Keterangan: Semua</option>
+                        <select id="filterStatus" onchange="renderWorkLogs()" aria-label="Filter Status"
+                            class="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-700">
+                            <option value="ALL">Semua Keterangan</option>
                             <option value="Proses">1. Proses</option>
                             <option value="Pending">2. Pending</option>
                             <option value="Selesai">3. Selesai</option>
                         </select>
                     </div>
+                </div>
 
-                    <!-- Reset Filter -->
-                    <div class="md:col-span-1 flex">
-                        <button type="button" onclick="resetFilters()" title="Reset Filter" class="w-full py-2.5 px-3 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            <span class="md:hidden">Reset Filter</span>
-                        </button>
-                    </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+                    <span>
+                        Menampilkan <strong id="visibleCount" class="text-slate-800">0</strong> pekerjaan
+                        (<span id="visibleUnfinishedCount" class="font-semibold text-amber-600">0</span> belum selesai,
+                        <span id="visibleFinishedCount" class="font-semibold text-emerald-600">0</span> selesai)
+                    </span>
+                    <button type="button" onclick="resetFilters()" class="text-indigo-600 hover:underline font-medium">Reset Filter</button>
                 </div>
             </div>
 
-            <!-- CONTAINER KELOMPOK TUGAS: BELUM SELESAI & SUDAH SELESAI PER TANGGAL -->
             <div id="tasksGroupedWrapper" class="space-y-8">
-                <!-- BAGIAN 1: BELUM SELESAI DIKERJAKAN (PROSES & PENDING) -->
                 <div id="unfinishedTasksSection" class="space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200/80 px-4 py-3 rounded-2xl">
+                    <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                            <div class="p-2 bg-amber-100 text-amber-700 rounded-xl">
                                 <i data-lucide="clock" class="w-4 h-4"></i>
                             </div>
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-amber-950">Belum Selesai Dikerjakan</h3>
-                                <p class="text-[11px] text-amber-800/80">Pekerjaan dengan status Proses & Pending dikelompokkan berdasarkan tanggal</p>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">Belum Selesai (Proses & Pending)</h3>
+                                <p class="text-xs text-slate-500">Dikelompokkan berdasarkan tanggal pencatatan pekerjaan</p>
                             </div>
                         </div>
-                        <span id="unfinishedSectionBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-200/70 text-amber-900">0 Tugas</span>
+                        <span id="unfinishedSectionBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800">0 Tugas</span>
                     </div>
-
-                    <div id="unfinishedGroupsContainer" class="space-y-4">
-                        <!-- Diisi via JavaScript per Tanggal -->
-                    </div>
+                    <div id="unfinishedGroupsContainer" class="space-y-4"></div>
                 </div>
 
-                <!-- BAGIAN 2: SUDAH SELESAI DIKERJAKAN -->
-                <div id="finishedTasksSection" class="space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/90 border border-emerald-200/80 px-4 py-3 rounded-2xl">
+                <div id="finishedTasksSection" class="space-y-4 pt-2 border-t border-slate-200/80">
+                    <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                            <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
                                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                             </div>
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-emerald-950">Sudah Selesai Dikerjakan</h3>
-                                <p class="text-[11px] text-emerald-800/80">Riwayat pekerjaan yang telah tuntas dikelompokkan berdasarkan tanggal</p>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">Sudah Selesai</h3>
+                                <p class="text-xs text-slate-500">Riwayat pekerjaan tuntas dikelompokkan berdasarkan tanggal</p>
                             </div>
                         </div>
-                        <span id="finishedSectionBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-200/70 text-emerald-900">0 Tugas</span>
+                        <span id="finishedSectionBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">0 Tugas</span>
                     </div>
-
-                    <div id="finishedGroupsContainer" class="space-y-4">
-                        <!-- Diisi via JavaScript per Tanggal -->
-                    </div>
+                    <div id="finishedGroupsContainer" class="space-y-4"></div>
                 </div>
             </div>
 
-            <!-- Empty State -->
-            <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto">
-                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                 </div>
-                <h3 class="text-base font-semibold text-slate-800">Tidak ada catatan ditemukan</h3>
-                <p class="text-sm text-slate-500 max-w-md mx-auto">Belum ada pekerjaan yang sesuai dengan filter saat ini. Tekan tombol tambah untuk mulai mencatat pekerjaan.</p>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Belum ada data pekerjaan</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
+                        Tidak ditemukan catatan pekerjaan yang sesuai filter, atau belum ada pekerjaan yang dicatat.
+                    </p>
+                </div>
                 <div class="pt-2">
-                    <button type="button" onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">
+                    <button type="button" onclick="openModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
                         <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Tambah Pekerjaan Baru</span>
+                        <span>Tambah Pekerjaan Pertama</span>
                     </button>
                 </div>
             </div>
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 3: PENCATATAN LEMBUR (OVERTIME)                      -->
+        <!-- VIEW 3: PENCATATAN LEMBUR (OVERTIME) + SHARE WA & COPY    -->
         <!-- ========================================================= -->
         <section id="view-overtime" class="tab-view hidden space-y-5">
-            <!-- Header Halaman Lembur -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pencatatan Lembur</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Catat tanggal, uraian lembur, durasi jam, serta pantau status pengajuannya.</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Catat durasi jam lembur, pantau status pengajuan, dan bagikan rekapan ke WhatsApp atasan.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="exportOvertimeToCSV()" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-center gap-1.5">
-                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        <span>Ekspor CSV</span>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button type="button" onclick="quickCopyOvertimeRecap()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 shadow-xs transition cursor-pointer">
+                        <i data-lucide="copy" class="w-4 h-4 text-slate-600"></i>
+                        <span>Salin Rekapan</span>
                     </button>
-                    <button type="button" onclick="openOvertimeModal()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 active:scale-[0.98] rounded-xl shadow-sm shadow-violet-600/20 transition flex items-center gap-1.5">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <button type="button" onclick="openOvertimeWaModal()" class="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Bagikan ke WA</span>
+                    </button>
+                    <button type="button" onclick="openOvertimeModal()" class="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm shadow-violet-600/20 transition cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Catat Lembur</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Kartu Statistik Lembur (3 Kartu) -->
+            <!-- 3 Kartu Ringkasan Lembur -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <!-- Total Jam Lembur -->
-                <div onclick="setOvertimeStatusFilter('ALL')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-violet-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="setOvertimeStatusFilter('ALL')" class="text-left bg-white p-4 rounded-2xl border border-violet-200/80 shadow-xs hover:border-violet-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-medium text-slate-500">Total Durasi Lembur</p>
-                        <p id="otStatTotalHours" class="text-2xl font-extrabold text-slate-900 mt-1">0 Jam</p>
+                        <p class="text-xs font-medium text-violet-600">Total Akumulasi Lembur</p>
+                        <p id="otStatTotalHours" class="text-2xl font-extrabold text-violet-700 mt-1">0 Jam</p>
                         <p id="otStatTotalCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                    <div class="p-3 bg-violet-50 text-violet-600 rounded-xl">
                         <i data-lucide="timer" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- 1. Sudah diajukan -->
-                <div onclick="setOvertimeStatusFilter('Sudah diajukan')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="setOvertimeStatusFilter('Sudah diajukan')" class="text-left bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-xs hover:border-emerald-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-emerald-600">1. Sudah diajukan</p>
-                        <p id="otStatSubmittedHours" class="text-2xl font-extrabold text-emerald-600 mt-1">0 Jam</p>
+                        <p class="text-xs font-medium text-emerald-600">1. Sudah diajukan</p>
+                        <p id="otStatSubmittedHours" class="text-2xl font-extrabold text-emerald-700 mt-1">0 Jam</p>
                         <p id="otStatSubmittedCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
                         <i data-lucide="badge-check" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
 
-                <!-- 2. Belum diajukan -->
-                <div onclick="setOvertimeStatusFilter('Belum diajukan')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+                <button type="button" onclick="setOvertimeStatusFilter('Belum diajukan')" class="text-left bg-white p-4 rounded-2xl border border-amber-200/80 shadow-xs hover:border-amber-400 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-amber-600">2. Belum diajukan</p>
-                        <p id="otStatPendingHours" class="text-2xl font-extrabold text-amber-600 mt-1">0 Jam</p>
+                        <p class="text-xs font-medium text-amber-600">2. Belum diajukan</p>
+                        <p id="otStatPendingHours" class="text-2xl font-extrabold text-amber-700 mt-1">0 Jam</p>
                         <p id="otStatPendingCount" class="text-[11px] text-slate-500 mt-0.5">0 catatan lembur</p>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
                         <i data-lucide="clock-alert" class="w-5 h-5"></i>
                     </div>
-                </div>
+                </button>
             </div>
 
-            <!-- Filter & Pencarian Lembur -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                    <!-- Search Uraian Lembur -->
-                    <div class="md:col-span-5 relative">
+            <!-- Bar Pencarian & Filter Lembur -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="otSearchInput" oninput="renderOvertimeLogs()" placeholder="Cari uraian lembur..."
+                        <input type="text" id="otSearchInput" oninput="renderOvertimeLogs()" placeholder="Cari uraian pekerjaan lembur..."
                             class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
                     </div>
 
-                    <!-- Filter Keterangan -->
-                    <div class="md:col-span-3">
-                        <select id="otFilterStatus" onchange="renderOvertimeLogs()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
-                            <option value="ALL">Keterangan: Semua</option>
+                    <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
+                        <select id="otFilterStatus" onchange="renderOvertimeLogs()" aria-label="Filter Keterangan Lembur"
+                            class="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 font-medium text-slate-700">
+                            <option value="ALL">Semua Keterangan</option>
                             <option value="Sudah diajukan">1. Sudah diajukan</option>
                             <option value="Belum diajukan">2. Belum diajukan</option>
                         </select>
-                    </div>
 
-                    <!-- Filter Bulan -->
-                    <div class="md:col-span-3">
                         <input type="month" id="otFilterMonth" onchange="renderOvertimeLogs()" aria-label="Filter Bulan Lembur"
-                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition">
-                    </div>
-
-                    <!-- Reset Filter -->
-                    <div class="md:col-span-1 flex">
-                        <button type="button" onclick="resetOvertimeFilters()" title="Reset Filter Lembur" class="w-full py-2.5 px-3 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            <span class="md:hidden">Reset Filter</span>
-                        </button>
+                            class="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 font-medium text-slate-700">
                     </div>
                 </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span>Menampilkan <strong id="otVisibleCount" class="text-violet-600">0</strong> catatan lembur</span>
-                    <span>Total durasi terfilter: <strong id="otVisibleHours" class="text-slate-800">0 Jam</strong></span>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+                    <span>
+                        Menampilkan <strong id="otVisibleCount" class="text-slate-800">0</strong> catatan lembur
+                        (Total durasi tampil: <strong id="otVisibleHours" class="text-violet-700">0 Jam</strong>)
+                    </span>
+                    <button type="button" onclick="resetOvertimeFilters()" class="text-violet-600 hover:underline font-medium">Reset Filter</button>
                 </div>
             </div>
 
-            <!-- TAMPILAN DESKTOP / LAPTOP: Tabel Lembur -->
+            <!-- Tabel Desktop Lembur -->
             <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                <th class="py-3.5 px-4 w-36">Tanggal</th>
-                                <th class="py-3.5 px-4">Uraian Lembur</th>
-                                <th class="py-3.5 px-4 w-36">Durasi (Jam)</th>
-                                <th class="py-3.5 px-4 w-48">Keterangan</th>
+                                <th class="py-3.5 px-4 w-40">1. Tanggal</th>
+                                <th class="py-3.5 px-4">2. Uraian Lembur</th>
+                                <th class="py-3.5 px-4 w-36">3. Durasi (Jam)</th>
+                                <th class="py-3.5 px-4 w-48">4. Keterangan</th>
                                 <th class="py-3.5 px-4 w-28 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="otDesktopTableBody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Diisi via JavaScript -->
-                        </tbody>
+                        <tbody id="otDesktopTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- TAMPILAN MOBILE / HP: Card View Lembur -->
-            <div id="otMobileCardContainer" class="md:hidden space-y-3">
-                <!-- Diisi via JavaScript -->
-            </div>
+            <!-- Kartu Mobile Lembur -->
+            <div id="otMobileCardContainer" class="md:hidden space-y-3"></div>
 
             <!-- Empty State Lembur -->
-            <div id="otEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-                <div class="w-14 h-14 bg-violet-50 text-violet-500 rounded-2xl flex items-center justify-center mx-auto">
-                    <i data-lucide="timer-off" class="w-7 h-7"></i>
+            <div id="otEmptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="timer" class="w-6 h-6"></i>
                 </div>
-                <h3 class="text-base font-semibold text-slate-800">Belum ada catatan lembur</h3>
-                <p class="text-sm text-slate-500 max-w-md mx-auto">Tidak ada data lembur yang sesuai dengan filter saat ini. Klik tombol di bawah untuk mencatat lembur baru.</p>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Belum ada catatan lembur</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
+                        Catat jam lembur Anda di sini untuk memantau total durasi serta status pengajuannya.
+                    </p>
+                </div>
                 <div class="pt-2">
-                    <button type="button" onclick="openOvertimeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition">
+                    <button type="button" onclick="openOvertimeModal()" class="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
                         <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Catat Lembur Baru</span>
+                        <span>Catat Lembur Pertama</span>
                     </button>
                 </div>
             </div>
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 4: KALENDER INTERAKTIF & JADWAL PEKERJAAN            -->
+        <!-- VIEW 4: KALENDER JADWAL PEKERJAAN                         -->
         <!-- ========================================================= -->
         <section id="view-calendar" class="tab-view hidden space-y-5">
-            <!-- Header & Filter Mode Kalender -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kalender & Jadwal Pekerjaan</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Pilih tanggal untuk melihat agenda atau mencatat pekerjaan baru pada tanggal tersebut.</p>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kalender Jadwal Pekerjaan</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Pilih tanggal untuk melihat agenda atau langsung mencatat pekerjaan baru.</p>
                 </div>
 
-                <!-- Toggle Basis Tanggal (Tanggal Pencatatan vs Target Selesai) -->
                 <div class="inline-flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-xs self-start sm:self-auto">
                     <button type="button" onclick="setCalendarDateMode('tanggal')" id="calModeTanggal" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition">
                         Tanggal Catat
@@ -546,11 +523,8 @@
                 </div>
             </div>
 
-            <!-- Grid Layout: Kalender Kiri (7 Kolom) & Detail Tanggal Kanan (5 Kolom) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- PANEL KALENDER BULANAN -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
-                    <!-- Navigasi Bulan -->
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -572,7 +546,6 @@
                         </div>
                     </div>
 
-                    <!-- Header Nama Hari (Senin - Minggu) -->
                     <div class="grid grid-cols-7 text-center border-b border-slate-100 pb-2">
                         <span class="text-xs font-bold text-slate-500">Sen</span>
                         <span class="text-xs font-bold text-slate-500">Sel</span>
@@ -583,56 +556,36 @@
                         <span class="text-xs font-bold text-rose-500">Min</span>
                     </div>
 
-                    <!-- Grid Tanggal -->
-                    <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5">
-                        <!-- Diisi via JavaScript -->
-                    </div>
+                    <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
 
-                    <!-- Legenda Indikator Kalender -->
                     <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                         <div class="flex flex-wrap items-center gap-3">
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Urgent Aktif
-                            </span>
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-purple-500"></span> Belum Dikerjakan
-                            </span>
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Proses / Pending
-                            </span>
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Selesai
-                            </span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Urgent Aktif</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-500"></span> Belum Dikerjakan</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Proses / Pending</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Selesai</span>
                         </div>
                         <span class="text-slate-400">Ketuk tanggal untuk detail</span>
                     </div>
                 </div>
 
-                <!-- PANEL DETAIL TANGGAL TERPILIH -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                    <!-- Header Tanggal Terpilih -->
                     <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <span id="selectedDateBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">
-                                    Tanggal Terpilih
-                                </span>
+                                <span id="selectedDateBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">Tanggal Terpilih</span>
                                 <h3 id="selectedDateFullTitle" class="text-base sm:text-lg font-bold text-slate-900">-</h3>
                                 <p id="selectedDateSubInfo" class="text-xs text-slate-500 mt-0.5">0 pekerjaan tercatat</p>
                             </div>
                         </div>
 
-                        <!-- Tombol Catat Pekerjaan Langsung pada Tanggal Ini -->
                         <button type="button" onclick="openModalForSelectedDate()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] rounded-xl shadow-sm shadow-indigo-600/20 transition flex items-center justify-center gap-2">
                             <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                             <span>Catat Pekerjaan di Tanggal Ini</span>
                         </button>
                     </div>
 
-                    <!-- Daftar Pekerjaan pada Tanggal Terpilih -->
-                    <div id="calendarSelectedTasksList" class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto custom-scrollbar">
-                        <!-- Diisi via JavaScript -->
-                    </div>
+                    <div id="calendarSelectedTasksList" class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto custom-scrollbar"></div>
                 </div>
             </div>
         </section>
@@ -646,9 +599,7 @@
                 <p class="text-xs sm:text-sm text-slate-500">Analisis grafik performa penyelesaian pekerjaan, unduh laporan Excel (CSV), atau cadangkan data JSON.</p>
             </div>
 
-            <!-- GRAFIK PERFORMA PEKERJAAN (BARU) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- Grafik Batang Tren Penyelesaian Harian / Tanggal -->
                 <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                         <div class="flex items-center gap-2.5">
@@ -661,7 +612,6 @@
                             </div>
                         </div>
 
-                        <!-- Filter Rentang Grafik -->
                         <select id="chartRangeFilter" onchange="renderPerformanceCharts()" class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                             <option value="7">7 Tanggal Terakhir</option>
                             <option value="14" selected>14 Tanggal Terakhir</option>
@@ -670,7 +620,6 @@
                         </select>
                     </div>
 
-                    <!-- Indikator Ringkas Performa -->
                     <div class="grid grid-cols-3 gap-2.5 text-center">
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                             <p class="text-[11px] text-slate-500 font-medium">Rasio Tuntas</p>
@@ -686,7 +635,6 @@
                         </div>
                     </div>
 
-                    <!-- Canvas Chart Tren -->
                     <div class="relative h-64 sm:h-72 w-full">
                         <canvas id="performanceTrendChart"></canvas>
                         <div id="trendChartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
@@ -696,7 +644,6 @@
                     </div>
                 </div>
 
-                <!-- Grafik Donat Distribusi Status Pekerjaan -->
                 <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                         <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -735,9 +682,7 @@
                 </div>
             </div>
 
-            <!-- Rekapitulasi Per Kategori (3 Kolom: Jenis Pekerjaan, Keterangan Pekerjaan, Rekap Lembur) -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <!-- Rekap Jenis Pekerjaan -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                         <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -747,27 +692,20 @@
                     </div>
                     <div class="space-y-3 text-sm">
                         <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50/70 border border-rose-100">
-                            <span class="font-semibold text-rose-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 1. Urgent
-                            </span>
+                            <span class="font-semibold text-rose-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 1. Urgent</span>
                             <span id="recapUrgent" class="font-extrabold text-rose-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-blue-50/70 border border-blue-100">
-                            <span class="font-semibold text-blue-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Rutin
-                            </span>
+                            <span class="font-semibold text-blue-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Rutin</span>
                             <span id="recapRutin" class="font-extrabold text-blue-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 border border-purple-100">
-                            <span class="font-semibold text-purple-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Belum Dikerjakan
-                            </span>
+                            <span class="font-semibold text-purple-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Belum Dikerjakan</span>
                             <span id="recapBelumDikerjakan" class="font-extrabold text-purple-700 text-sm">0</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Rekap Status / Keterangan -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                         <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -777,27 +715,20 @@
                     </div>
                     <div class="space-y-3 text-sm">
                         <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
-                            <span class="font-semibold text-amber-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Proses
-                            </span>
+                            <span class="font-semibold text-amber-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Proses</span>
                             <span id="recapProses" class="font-extrabold text-amber-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-orange-50/70 border border-orange-100">
-                            <span class="font-semibold text-orange-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> 2. Pending
-                            </span>
+                            <span class="font-semibold text-orange-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> 2. Pending</span>
                             <span id="recapPending" class="font-extrabold text-orange-700 text-sm">0</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                            <span class="font-semibold text-emerald-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 3. Selesai
-                            </span>
+                            <span class="font-semibold text-emerald-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 3. Selesai</span>
                             <span id="recapSelesai" class="font-extrabold text-emerald-700 text-sm">0</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Rekap Pencatatan Lembur -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                         <div class="p-2 bg-violet-50 text-violet-600 rounded-xl">
@@ -807,30 +738,22 @@
                     </div>
                     <div class="space-y-3 text-sm">
                         <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                            <span class="font-semibold text-emerald-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 1. Sudah diajukan
-                            </span>
+                            <span class="font-semibold text-emerald-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 1. Sudah diajukan</span>
                             <span id="recapOtSubmitted" class="font-extrabold text-emerald-700 text-sm">0 Jam (0)</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
-                            <span class="font-semibold text-amber-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 2. Belum diajukan
-                            </span>
+                            <span class="font-semibold text-amber-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 2. Belum diajukan</span>
                             <span id="recapOtPending" class="font-extrabold text-amber-700 text-sm">0 Jam (0)</span>
                         </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-violet-50/70 border border-violet-100">
-                            <span class="font-semibold text-violet-700 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Total Akumulasi
-                            </span>
+                            <span class="font-semibold text-violet-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Total Akumulasi</span>
                             <span id="recapOtTotal" class="font-extrabold text-violet-700 text-sm">0 Jam (0)</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Fitur Ekspor & Backup -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Export CSV Pekerjaan -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -845,7 +768,6 @@
                     </button>
                 </div>
 
-                <!-- Export CSV Lembur -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center">
@@ -860,7 +782,6 @@
                     </button>
                 </div>
 
-                <!-- Backup JSON -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
@@ -875,7 +796,6 @@
                     </button>
                 </div>
 
-                <!-- Restore JSON -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -892,7 +812,6 @@
                 </div>
             </div>
 
-            <!-- Utilitas Database (Data Contoh & Reset) -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h3 class="text-sm font-bold text-slate-800">Utilitas Database Server (Firebase)</h3>
@@ -914,17 +833,15 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- MOBILE BOTTOM NAVIGATION BAR (Menempel di bawah di HP)    -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR                              -->
     <!-- ========================================================= -->
     <nav aria-label="Navigasi Bawah Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
         <div class="grid grid-cols-6 h-16 items-center px-0.5">
-            <!-- Tab 1: Dashboard -->
             <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Home</span>
             </button>
 
-            <!-- Tab 2: Daftar Tugas -->
             <button type="button" onclick="switchTab('tasks')" data-nav="tasks" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <div class="relative">
                     <i data-lucide="list-todo" class="w-4 h-4"></i>
@@ -933,7 +850,6 @@
                 <span class="text-[10px] font-semibold">Tugas</span>
             </button>
 
-            <!-- Tab 3: Tombol Tambah Baru Menonjol (FAB Style Kontekstual) -->
             <div class="flex flex-col items-center justify-center h-full">
                 <button id="mobileFabBtn" onclick="handleContextualPrimaryAction()" type="button" aria-label="Tambah Catatan Baru" class="-mt-5 w-12 h-12 p-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center border-4 border-white transition">
                     <i data-lucide="plus" class="w-5 h-5"></i>
@@ -941,7 +857,6 @@
                 <span id="mobileFabLabel" class="text-[10px] font-semibold text-indigo-600 mt-0.5">Tambah</span>
             </div>
 
-            <!-- Tab 4: Lembur -->
             <button type="button" onclick="switchTab('overtime')" data-nav="overtime" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <div class="relative">
                     <i data-lucide="timer" class="w-4 h-4"></i>
@@ -950,13 +865,11 @@
                 <span class="text-[10px] font-semibold">Lembur</span>
             </button>
 
-            <!-- Tab 5: Kalender -->
             <button type="button" onclick="switchTab('calendar')" data-nav="calendar" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <i data-lucide="calendar-days" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Kalender</span>
             </button>
 
-            <!-- Tab 6: Laporan / Ekspor -->
             <button type="button" onclick="switchTab('reports')" data-nav="reports" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-500 transition">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Laporan</span>
@@ -968,12 +881,10 @@
     <!-- MODAL FORM TAMBAH / EDIT PEKERJAAN                        -->
     <!-- ========================================================= -->
     <div id="workModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modalTitle" role="dialog" aria-modal="true">
-        <!-- Backdrop -->
         <div onclick="closeModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
 
         <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
             <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-lg border border-slate-200">
-                <!-- Modal Header -->
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2.5">
                         <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
@@ -986,11 +897,9 @@
                     </button>
                 </div>
 
-                <!-- Modal Form -->
                 <form id="workForm" onsubmit="saveWorkLog(event)" class="p-5 space-y-4">
                     <input type="hidden" id="workId">
 
-                    <!-- 1. Tanggal & 5. Work Order -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tanggal <span class="text-rose-500">*</span></label>
@@ -1005,14 +914,12 @@
                         </div>
                     </div>
 
-                    <!-- 2. Uraian Pekerjaan -->
                     <div>
                         <label for="inputUraian" class="block text-xs font-semibold text-slate-700 mb-1.5">2. Uraian Pekerjaan <span class="text-rose-500">*</span></label>
                         <textarea id="inputUraian" rows="3" required maxlength="1000" placeholder="Tuliskan detail pekerjaan yang dilakukan..."
                             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
                     </div>
 
-                    <!-- 3. Jenis Pekerjaan (Radio Cards) -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Jenis Pekerjaan <span class="text-rose-500">*</span></label>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1040,7 +947,6 @@
                         </div>
                     </div>
 
-                    <!-- 4. Target Selesai & 6. Keterangan -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="inputTarget" class="block text-xs font-semibold text-slate-700 mb-1.5">4. Target Selesai <span class="text-rose-500">*</span></label>
@@ -1063,7 +969,6 @@
                         </div>
                     </div>
 
-                    <!-- Modal Footer Buttons -->
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
                         <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
                             Batal
@@ -1082,12 +987,10 @@
     <!-- MODAL FORM TAMBAH / EDIT LEMBUR (OVERTIME)               -->
     <!-- ========================================================= -->
     <div id="overtimeModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="overtimeModalTitle" role="dialog" aria-modal="true">
-        <!-- Backdrop -->
         <div onclick="closeOvertimeModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
 
         <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
             <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-lg border border-slate-200">
-                <!-- Modal Header -->
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-violet-50/60">
                     <div class="flex items-center gap-2.5">
                         <div class="p-2 bg-violet-100 text-violet-600 rounded-xl">
@@ -1100,11 +1003,9 @@
                     </button>
                 </div>
 
-                <!-- Modal Form Lembur -->
                 <form id="overtimeForm" onsubmit="saveOvertimeLog(event)" class="p-5 space-y-4">
                     <input type="hidden" id="overtimeId">
 
-                    <!-- 1. Tanggal & 3. Durasi (Jam) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="otInputTanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tanggal <span class="text-rose-500">*</span></label>
@@ -1122,7 +1023,6 @@
                         </div>
                     </div>
 
-                    <!-- Pilihan Cepat Durasi -->
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[11px] font-medium text-slate-500 mr-1">Pilih cepat:</span>
                         <button type="button" onclick="setQuickOvertimeDuration(1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">1 Jam</button>
@@ -1132,14 +1032,12 @@
                         <button type="button" onclick="setQuickOvertimeDuration(4)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">4 Jam</button>
                     </div>
 
-                    <!-- 2. Uraian Lembur -->
                     <div>
                         <label for="otInputUraian" class="block text-xs font-semibold text-slate-700 mb-1.5">2. Uraian Lembur <span class="text-rose-500">*</span></label>
                         <textarea id="otInputUraian" rows="3" required maxlength="1000" placeholder="Tuliskan detail pekerjaan lembur yang dilakukan..."
                             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"></textarea>
                     </div>
 
-                    <!-- 4. Keterangan (1. Sudah diajukan, 2. Belum diajukan) -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">4. Keterangan <span class="text-rose-500">*</span></label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1160,7 +1058,6 @@
                         </div>
                     </div>
 
-                    <!-- Modal Footer Buttons -->
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
                         <button type="button" onclick="closeOvertimeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
                             Batal
@@ -1176,7 +1073,72 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL KONFIRMASI HAPUS (Single Item / Clear All)          -->
+    <!-- MODAL BAGIKAN REKAPAN LEMBUR KE WHATSAPP                  -->
+    <!-- ========================================================= -->
+    <div id="overtimeWaModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="overtimeWaModalTitle" role="dialog" aria-modal="true">
+        <div onclick="closeOvertimeWaModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
+            <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-lg border border-slate-200">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-[#25D366]/15 text-emerald-700 rounded-xl">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="overtimeWaModalTitle" class="text-base font-bold text-slate-900">Bagikan Rekapan Lembur ke WA</h3>
+                            <p class="text-[11px] text-slate-500">Kirim rincian lembur ke atasan untuk perhitungan lembur</p>
+                        </div>
+                    </div>
+                    <button onclick="closeOvertimeWaModal()" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="waScopeSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">Data yang Dibagikan</label>
+                            <select id="waScopeSelect" onchange="updateOvertimeWaPreview()" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium">
+                                <option value="FILTERED">Sesuai Filter Saat Ini</option>
+                                <option value="PENDING">Hanya Belum Diajukan</option>
+                                <option value="ALL">Semua Catatan Lembur</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="waTargetPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">No. WA Atasan (Opsional)</label>
+                            <input type="tel" id="waTargetPhone" placeholder="Contoh: 081234567890"
+                                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="waMessagePreview" class="block text-xs font-semibold text-slate-700">Pratinjau Pesan WhatsApp</label>
+                            <span id="waSummaryBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">0 item • 0 Jam</span>
+                        </div>
+                        <textarea id="waMessagePreview" rows="9"
+                            class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-700 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"></textarea>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+                        <button type="button" onclick="copyOvertimeWaText()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Salin Teks</span>
+                        </button>
+                        <button type="button" onclick="sendOvertimeToWhatsApp()" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5d] rounded-xl shadow-sm shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Kirim ke WhatsApp</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL KONFIRMASI HAPUS                                    -->
     <!-- ========================================================= -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div onclick="closeConfirmModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
@@ -1202,7 +1164,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL PILIHAN IMPOR JSON (MERGE ATAU REPLACE)             -->
+    <!-- MODAL PILIHAN IMPOR JSON                                  -->
     <!-- ========================================================= -->
     <div id="importModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div onclick="closeImportModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
@@ -1262,6 +1224,7 @@
         const FIREBASE_OVERTIME_URL = `${FIREBASE_BASE_URL}/overtimeLogs`;
         const STORAGE_KEY = 'worklog_pro_data_v1';
         const OVERTIME_STORAGE_KEY = 'worklog_pro_overtime_v1';
+        const WA_TARGET_PHONE_KEY = 'worklog_pro_wa_phone_v1';
 
         let workLogs = [];
         let overtimeLogs = [];
@@ -1272,13 +1235,9 @@
         let isSyncing = false;
         let lastSnapshotSignature = '';
 
-        // Instance Chart.js
         let trendChartInstance = null;
         let doughnutChartInstance = null;
 
-        // =========================================================
-        // 1. HELPER TANGGAL LOKAL (BEBAS BUG OFF-BY-ONE TIMEZONE)
-        // =========================================================
         function getLocalDateStr(dateObj = new Date()) {
             const year = dateObj.getFullYear();
             const month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1313,16 +1272,12 @@
             return parsed !== null && getLocalDateStr(parsed) === dateStr;
         }
 
-        // State Kalender
         const initialToday = new Date();
         let calCurrentYear = initialToday.getFullYear();
         let calCurrentMonth = initialToday.getMonth();
         let selectedCalendarDate = getTodayDate();
         let calendarDateMode = 'tanggal';
 
-        // =========================================================
-        // 2. SANITASI XSS & NORMALISASI DATA
-        // =========================================================
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
             return String(str)
@@ -1364,7 +1319,6 @@
             return Number.isInteger(val) ? `${val}` : `${val.toFixed(1).replace(/\.0$/, '')}`;
         }
 
-        // Data contoh simulasi pekerjaan & lembur
         function createSampleData() {
             return [
                 {
@@ -1434,9 +1388,6 @@
             ];
         }
 
-        // =========================================================
-        // 3. KONEKSI & SINKRONISASI FIREBASE REALTIME DATABASE
-        // =========================================================
         function setFirebaseStatus(state, label) {
             const dot = document.getElementById('fbStatusDot');
             const text = document.getElementById('fbStatusText');
@@ -1444,11 +1395,11 @@
 
             text.textContent = label;
             if (state === 'online') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
             } else if (state === 'syncing') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
             }
         }
 
@@ -1578,7 +1529,6 @@
             }
         }
 
-        // Helper CRUD Firebase untuk WorkLogs
         async function firebasePutRecord(item) {
             const response = await fetch(`${FIREBASE_WORKLOGS_URL}/${encodeURIComponent(item.id)}.json`, {
                 method: 'PUT',
@@ -1619,7 +1569,6 @@
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
         }
 
-        // Helper CRUD Firebase untuk OvertimeLogs
         async function firebasePutOvertime(item) {
             const response = await fetch(`${FIREBASE_OVERTIME_URL}/${encodeURIComponent(item.id)}.json`, {
                 method: 'PUT',
@@ -1660,9 +1609,6 @@
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
         }
 
-        // =========================================================
-        // 4. INISIALISASI & EVENT DELEGATION GLOBAL
-        // =========================================================
         document.addEventListener('DOMContentLoaded', async () => {
             updateHeaderDates();
             loadLocalCache();
@@ -1685,9 +1631,9 @@
             const shortOpt = { day: '2-digit', month: 'short', year: 'numeric' };
             const fullOpt = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 
-            const headerBadge = document.getElementById('headerDateBadge');
+            const headerDateText = document.getElementById('headerDateText');
             const fullDateEl = document.getElementById('dashboardFullDate');
-            if (headerBadge) headerBadge.textContent = now.toLocaleDateString('id-ID', shortOpt);
+            if (headerDateText) headerDateText.textContent = now.toLocaleDateString('id-ID', shortOpt);
             if (fullDateEl) fullDateEl.textContent = now.toLocaleDateString('id-ID', fullOpt);
         }
 
@@ -1750,6 +1696,7 @@
                 if (e.key === 'Escape') {
                     closeModal();
                     closeOvertimeModal();
+                    closeOvertimeWaModal();
                     closeConfirmModal();
                     closeImportModal();
                 }
@@ -1757,16 +1704,13 @@
         }
 
         function updateBodyScrollLock() {
-            const anyOpen = ['workModal', 'overtimeModal', 'confirmModal', 'importModal'].some(id => {
+            const anyOpen = ['workModal', 'overtimeModal', 'overtimeWaModal', 'confirmModal', 'importModal'].some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
             });
             document.body.classList.toggle('overflow-hidden', anyOpen);
         }
 
-        // =========================================================
-        // 5. SISTEM NAVIGASI TAB & AKSI UTAMA KONTEKSTUAL
-        // =========================================================
         function handleContextualPrimaryAction() {
             if (activeTab === 'overtime') {
                 openOvertimeModal();
@@ -1828,19 +1772,17 @@
                 }
             });
 
-            // Style Desktop Top Nav
             document.querySelectorAll('.top-nav-btn').forEach(btn => {
                 const isTarget = btn.getAttribute('data-nav') === tabName;
                 if (isTarget) {
-                    btn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
-                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                    btn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs', 'ring-1', 'ring-slate-200/80');
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
                 } else {
-                    btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
-                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
+                    btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs', 'ring-1', 'ring-slate-200/80');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
                 }
             });
 
-            // Style Mobile Bottom Nav
             document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
                 const isTarget = btn.getAttribute('data-nav') === tabName;
                 if (isTarget) {
@@ -1871,9 +1813,6 @@
             refreshIcons();
         }
 
-        // =========================================================
-        // 6. FORMATTER & BADGE HELPER
-        // =========================================================
         function formatTanggalID(dateStr) {
             const d = parseLocalDate(dateStr);
             if (!d) return '-';
@@ -1936,9 +1875,6 @@
             return 'bg-amber-50 text-amber-700 border-amber-200 focus:ring-amber-500/20';
         }
 
-        // =========================================================
-        // 7. RENDER DASHBOARD, LAPORAN & GRAFIK PERFORMA
-        // =========================================================
         function updateDashboardAndReports() {
             const total = workLogs.length;
             const urgent = workLogs.filter(w => w.jenis === 'Urgent').length;
@@ -1949,7 +1885,6 @@
             const selesai = workLogs.filter(w => w.keterangan === 'Selesai').length;
             const aktifCount = proses + pending;
 
-            // Statistik Lembur
             const otTotalCount = overtimeLogs.length;
             const otTotalHours = overtimeLogs.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
             const otSubmittedList = overtimeLogs.filter(o => o.keterangan === 'Sudah diajukan');
@@ -1957,7 +1892,6 @@
             const otSubmittedHours = otSubmittedList.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
             const otPendingHours = otPendingList.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
 
-            // Badge Navigasi (Jumlah Tugas Aktif & Lembur Belum Diajukan)
             const topBadge = document.getElementById('topNavBadge');
             const bottomBadge = document.getElementById('bottomNavBadge');
             if (topBadge) topBadge.textContent = aktifCount;
@@ -1974,26 +1908,22 @@
                 bottomOtBadge.classList.toggle('hidden', otPendingList.length === 0);
             }
 
-            // Statistik Dashboard Pekerjaan
             document.getElementById('statTotal').textContent = total;
             document.getElementById('statUrgent').textContent = urgent;
             document.getElementById('statProses').textContent = proses;
             document.getElementById('statPending').textContent = pending;
             document.getElementById('statSelesai').textContent = selesai;
 
-            // Widget Lembur di Dashboard
             document.getElementById('dashOvertimePendingPill').textContent = `${otPendingList.length} Belum diajukan`;
             document.getElementById('dashOvertimeTotalHours').textContent = `${formatHours(otTotalHours)} Jam`;
             document.getElementById('dashOvertimeTotalCount').textContent = otTotalCount;
             document.getElementById('dashOvertimeSubmittedHours').textContent = `${formatHours(otSubmittedHours)} Jam`;
 
-            // Progress Bar Penyelesaian
             const percent = total === 0 ? 0 : Math.round((selesai / total) * 100);
             document.getElementById('completionPercent').textContent = `${percent}%`;
             document.getElementById('completionBar').style.width = `${percent}%`;
             document.getElementById('completionSubtext').textContent = `${selesai} dari ${total} pekerjaan telah selesai`;
 
-            // Rekap Halaman Laporan
             const pct = (val) => total === 0 ? 0 : Math.round((val / total) * 100);
             document.getElementById('recapUrgent').textContent = `${urgent} (${pct(urgent)}%)`;
             document.getElementById('recapRutin').textContent = `${rutin} (${pct(rutin)}%)`;
@@ -2006,10 +1936,8 @@
             document.getElementById('recapOtPending').textContent = `${formatHours(otPendingHours)} Jam (${otPendingList.length})`;
             document.getElementById('recapOtTotal').textContent = `${formatHours(otTotalHours)} Jam (${otTotalCount})`;
 
-            // Render Grafik Performa Pekerjaan di Tab Laporan
             renderPerformanceCharts();
 
-            // Daftar Perhatian Utama di Dashboard
             const priorityTasks = workLogs
                 .filter(w => w.keterangan !== 'Selesai')
                 .sort((a, b) => {
@@ -2070,12 +1998,10 @@
             const pending = workLogs.filter(w => w.keterangan === 'Pending').length;
             const selesai = workLogs.filter(w => w.keterangan === 'Selesai').length;
 
-            // Update Legend & Metrik Ringkas Performa
             const completionRate = total === 0 ? 0 : Math.round((selesai / total) * 100);
             const uniqueDates = [...new Set(workLogs.map(w => w.tanggal))].sort();
             const avgPerDay = uniqueDates.length === 0 ? '0' : (total / uniqueDates.length).toFixed(1).replace(/\.0$/, '');
 
-            // Hitung rasio tepat target (selesai dan tanggal <= target, atau aktif dan target >= hari ini)
             const todayStr = getTodayDate();
             const onTimeCount = workLogs.filter(w => {
                 if (w.keterangan === 'Selesai') return w.tanggal <= w.target || true;
@@ -2099,7 +2025,6 @@
 
             if (typeof Chart === 'undefined') return;
 
-            // 1. GRAFIK TREN PER TANGGAL (STACKED BAR)
             const trendCanvas = document.getElementById('performanceTrendChart');
             const trendEmpty = document.getElementById('trendChartEmpty');
             const rangeVal = document.getElementById('chartRangeFilter')?.value || '14';
@@ -2131,36 +2056,15 @@
                         data: {
                             labels,
                             datasets: [
-                                {
-                                    label: '3. Selesai',
-                                    data: dataSelesai,
-                                    backgroundColor: '#10b981',
-                                    borderRadius: 6,
-                                    maxBarThickness: 32
-                                },
-                                {
-                                    label: '1. Proses',
-                                    data: dataProses,
-                                    backgroundColor: '#f59e0b',
-                                    borderRadius: 6,
-                                    maxBarThickness: 32
-                                },
-                                {
-                                    label: '2. Pending',
-                                    data: dataPending,
-                                    backgroundColor: '#f97316',
-                                    borderRadius: 6,
-                                    maxBarThickness: 32
-                                }
+                                { label: '3. Selesai', data: dataSelesai, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 32 },
+                                { label: '1. Proses', data: dataProses, backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 32 },
+                                { label: '2. Pending', data: dataPending, backgroundColor: '#f97316', borderRadius: 6, maxBarThickness: 32 }
                             ]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            interaction: {
-                                mode: 'index',
-                                intersect: false
-                            },
+                            interaction: { mode: 'index', intersect: false },
                             plugins: {
                                 legend: {
                                     position: 'top',
@@ -2182,34 +2086,14 @@
                                 }
                             },
                             scales: {
-                                x: {
-                                    stacked: true,
-                                    grid: { display: false },
-                                    ticks: {
-                                        font: { family: 'Inter', size: 11, weight: '500' },
-                                        color: '#64748b'
-                                    }
-                                },
-                                y: {
-                                    stacked: true,
-                                    beginAtZero: true,
-                                    ticks: {
-                                        stepSize: 1,
-                                        precision: 0,
-                                        font: { family: 'Inter', size: 11 },
-                                        color: '#64748b'
-                                    },
-                                    grid: {
-                                        color: '#f1f5f9'
-                                    }
-                                }
+                                x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#64748b' } },
+                                y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { family: 'Inter', size: 11 }, color: '#64748b' }, grid: { color: '#f1f5f9' } }
                             }
                         }
                     });
                 }
             }
 
-            // 2. GRAFIK DONAT DISTRIBUSI STATUS
             const doughnutCanvas = document.getElementById('statusDoughnutChart');
             const doughnutEmpty = document.getElementById('doughnutChartEmpty');
 
@@ -2265,9 +2149,6 @@
             }
         }
 
-        // =========================================================
-        // 8. RENDER DAFTAR TUGAS (TERPISAH SELESAI & BELUM PER TANGGAL)
-        // =========================================================
         function groupTasksByDate(tasksArray) {
             const groupsMap = {};
             tasksArray.forEach(item => {
@@ -2303,7 +2184,6 @@
                 ? 'bg-emerald-100 text-emerald-700'
                 : 'bg-indigo-100 text-indigo-700';
 
-            // Desktop Rows
             const desktopRowsHTML = group.items.map(item => {
                 const overdue = isOverdue(item.target, item.keterangan);
                 const rowStyle = item.keterangan === 'Selesai' ? 'bg-slate-50/50 text-slate-500 hover:bg-slate-50' : 'hover:bg-slate-50/90';
@@ -2351,7 +2231,6 @@
                 `;
             }).join('');
 
-            // Mobile Cards
             const mobileCardsHTML = group.items.map(item => {
                 const overdue = isOverdue(item.target, item.keterangan);
                 const borderAccent = item.keterangan === 'Selesai'
@@ -2409,7 +2288,6 @@
 
             return `
                 <div class="space-y-2.5">
-                    <!-- Sub-Header Tanggal -->
                     <div class="flex items-center justify-between px-3.5 py-2 rounded-xl border ${headerAccent}">
                         <div class="flex items-center gap-2">
                             <i data-lucide="calendar" class="w-4 h-4 opacity-75"></i>
@@ -2421,7 +2299,6 @@
                         </span>
                     </div>
 
-                    <!-- Desktop Table untuk Tanggal Ini -->
                     <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
@@ -2442,7 +2319,6 @@
                         </div>
                     </div>
 
-                    <!-- Mobile Cards untuk Tanggal Ini -->
                     <div class="md:hidden space-y-2.5">
                         ${mobileCardsHTML}
                     </div>
@@ -2487,7 +2363,6 @@
             groupedWrapper.classList.remove('hidden');
             emptyState.classList.add('hidden');
 
-            // 1. Bagian Belum Selesai (Proses & Pending) dikelompokkan per tanggal
             document.getElementById('unfinishedSectionBadge').textContent = `${unfinishedTasks.length} Tugas`;
             if (unfinishedTasks.length === 0) {
                 if (statusFilter === 'Selesai') {
@@ -2508,7 +2383,6 @@
                     .join('');
             }
 
-            // 2. Bagian Sudah Selesai dikelompokkan per tanggal
             document.getElementById('finishedSectionBadge').textContent = `${finishedTasks.length} Tugas`;
             if (finishedTasks.length === 0) {
                 if (statusFilter === 'Proses' || statusFilter === 'Pending') {
@@ -2532,9 +2406,21 @@
             refreshIcons();
         }
 
-        // =========================================================
-        // 8B. RENDER & CRUD PENCATATAN LEMBUR (OVERTIME)
-        // =========================================================
+        function getFilteredOvertimeLogs() {
+            const searchQuery = (document.getElementById('otSearchInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('otFilterStatus')?.value || 'ALL';
+            const monthFilter = document.getElementById('otFilterMonth')?.value || '';
+
+            return overtimeLogs
+                .filter(item => {
+                    const matchSearch = item.uraian.toLowerCase().includes(searchQuery);
+                    const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
+                    const matchMonth = !monthFilter || item.tanggal.startsWith(monthFilter);
+                    return matchSearch && matchStatus && matchMonth;
+                })
+                .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        }
+
         function setOvertimeStatusFilter(status) {
             const select = document.getElementById('otFilterStatus');
             if (select) {
@@ -2558,7 +2444,6 @@
             const submittedHours = submittedItems.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
             const pendingHours = pendingItems.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
 
-            // Update 3 kartu ringkasan atas di halaman Lembur
             document.getElementById('otStatTotalHours').textContent = `${formatHours(totalHours)} Jam`;
             document.getElementById('otStatTotalCount').textContent = `${totalCount} catatan lembur`;
             document.getElementById('otStatSubmittedHours').textContent = `${formatHours(submittedHours)} Jam`;
@@ -2566,20 +2451,7 @@
             document.getElementById('otStatPendingHours').textContent = `${formatHours(pendingHours)} Jam`;
             document.getElementById('otStatPendingCount').textContent = `${pendingItems.length} catatan lembur`;
 
-            // Filter
-            const searchQuery = (document.getElementById('otSearchInput')?.value || '').toLowerCase().trim();
-            const statusFilter = document.getElementById('otFilterStatus')?.value || 'ALL';
-            const monthFilter = document.getElementById('otFilterMonth')?.value || '';
-
-            const filtered = overtimeLogs
-                .filter(item => {
-                    const matchSearch = item.uraian.toLowerCase().includes(searchQuery);
-                    const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
-                    const matchMonth = !monthFilter || item.tanggal.startsWith(monthFilter);
-                    return matchSearch && matchStatus && matchMonth;
-                })
-                .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-
+            const filtered = getFilteredOvertimeLogs();
             const visibleHours = filtered.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0);
             document.getElementById('otVisibleCount').textContent = filtered.length;
             document.getElementById('otVisibleHours').textContent = `${formatHours(visibleHours)} Jam`;
@@ -2598,7 +2470,6 @@
 
             emptyState.classList.add('hidden');
 
-            // 1. Desktop Table Lembur
             desktopBody.innerHTML = filtered.map(item => {
                 const safeId = escapeHTML(item.id);
                 const rowBg = item.keterangan === 'Sudah diajukan' ? 'bg-emerald-50/20 hover:bg-slate-50' : 'hover:bg-slate-50';
@@ -2637,7 +2508,6 @@
                 `;
             }).join('');
 
-            // 2. Mobile Cards Lembur
             mobileContainer.innerHTML = filtered.map(item => {
                 const safeId = escapeHTML(item.id);
                 const borderAccent = item.keterangan === 'Sudah diajukan'
@@ -2683,6 +2553,215 @@
             }).join('');
 
             refreshIcons();
+        }
+
+        function formatBulanTahunID(monthStr) {
+            if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return '';
+            const [y, m] = monthStr.split('-').map(Number);
+            const d = new Date(y, m - 1, 1);
+            return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        }
+
+        function buildOvertimeWaText(scope = 'FILTERED') {
+            let targetLogs = [];
+            let periodeLabel = 'Semua Periode';
+
+            if (scope === 'FILTERED') {
+                targetLogs = getFilteredOvertimeLogs();
+                const monthVal = document.getElementById('otFilterMonth')?.value || '';
+                const statusVal = document.getElementById('otFilterStatus')?.value || 'ALL';
+                const parts = [];
+                if (monthVal) parts.push(`Bulan ${formatBulanTahunID(monthVal)}`);
+                if (statusVal !== 'ALL') parts.push(`Status: ${statusVal}`);
+                if (parts.length > 0) periodeLabel = parts.join(' | ');
+            } else if (scope === 'PENDING') {
+                targetLogs = overtimeLogs
+                    .filter(o => o.keterangan === 'Belum diajukan')
+                    .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+                periodeLabel = 'Lembur Belum Diajukan';
+            } else {
+                targetLogs = [...overtimeLogs].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+                periodeLabel = 'Seluruh Riwayat Lembur';
+            }
+
+            const chronologicalLogs = [...targetLogs].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+            const totalHours = chronologicalLogs.reduce((sum, item) => sum + (Number(item.durasi) || 0), 0);
+
+            if (chronologicalLogs.length === 0) {
+                return { text: '', count: 0, totalHours: 0 };
+            }
+
+            const lines = [
+                `*REKAPAN PEKERJAAN LEMBUR*`,
+                `Periode : ${periodeLabel}`,
+                `Tanggal Kirim : ${formatTanggalID(getTodayDate())}`,
+                `----------------------------------------`,
+                ``
+            ];
+
+            chronologicalLogs.forEach((item, index) => {
+                const statusTag = item.keterangan === 'Sudah diajukan' ? 'Sudah diajukan' : 'Belum diajukan';
+                lines.push(`${index + 1}. *${formatTanggalID(item.tanggal)}* (${formatHours(item.durasi)} Jam)`);
+                lines.push(`   • Pekerjaan : ${item.uraian}`);
+                lines.push(`   • Status : ${statusTag}`);
+                lines.push(``);
+            });
+
+            lines.push(`----------------------------------------`);
+            lines.push(`*Total Kegiatan Lembur : ${chronologicalLogs.length} kali*`);
+            lines.push(`*Total Akumulasi Jam : ${formatHours(totalHours)} Jam*`);
+            lines.push(``);
+            lines.push(`Mohon izin menyampaikan rekapan lembur di atas untuk dapat diperhitungkan sebagai lembur. Terima kasih.`);
+
+            return {
+                text: lines.join('\n'),
+                count: chronologicalLogs.length,
+                totalHours
+            };
+        }
+
+        async function copyStringToClipboard(text) {
+            if (!text) return false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (err) {}
+
+            try {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.style.position = 'fixed';
+                tempArea.style.left = '-9999px';
+                document.body.appendChild(tempArea);
+                tempArea.focus();
+                tempArea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(tempArea);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function quickCopyOvertimeRecap() {
+            const { text, count } = buildOvertimeWaText('FILTERED');
+            if (!text || count === 0) {
+                showToast('Tidak ada data lembur untuk disalin', 'error');
+                return;
+            }
+            const copied = await copyStringToClipboard(text);
+            if (copied) {
+                showToast(`Rekapan ${count} lembur berhasil disalin!`);
+            } else {
+                openOvertimeWaModal();
+                showToast('Silakan salin manual dari kotak pratinjau', 'error');
+            }
+        }
+
+        function openOvertimeWaModal() {
+            if (overtimeLogs.length === 0) {
+                showToast('Belum ada catatan lembur untuk dibagikan', 'error');
+                return;
+            }
+
+            const phoneInput = document.getElementById('waTargetPhone');
+            if (phoneInput) {
+                try {
+                    phoneInput.value = localStorage.getItem(WA_TARGET_PHONE_KEY) || '';
+                } catch (e) {}
+            }
+
+            const scopeSelect = document.getElementById('waScopeSelect');
+            const activeStatus = document.getElementById('otFilterStatus')?.value || 'ALL';
+            const activeMonth = document.getElementById('otFilterMonth')?.value || '';
+            const activeSearch = document.getElementById('otSearchInput')?.value.trim() || '';
+
+            if (activeStatus !== 'ALL' || activeMonth !== '' || activeSearch !== '') {
+                scopeSelect.value = 'FILTERED';
+            } else {
+                const hasPending = overtimeLogs.some(o => o.keterangan === 'Belum diajukan');
+                scopeSelect.value = hasPending ? 'PENDING' : 'ALL';
+            }
+
+            updateOvertimeWaPreview();
+            document.getElementById('overtimeWaModal').classList.remove('hidden');
+            updateBodyScrollLock();
+            refreshIcons();
+        }
+
+        function closeOvertimeWaModal() {
+            document.getElementById('overtimeWaModal').classList.add('hidden');
+            updateBodyScrollLock();
+        }
+
+        function updateOvertimeWaPreview() {
+            const scope = document.getElementById('waScopeSelect')?.value || 'FILTERED';
+            const previewEl = document.getElementById('waMessagePreview');
+            const badgeEl = document.getElementById('waSummaryBadge');
+
+            const { text, count, totalHours } = buildOvertimeWaText(scope);
+
+            if (badgeEl) {
+                badgeEl.textContent = `${count} item • ${formatHours(totalHours)} Jam`;
+            }
+
+            if (count === 0) {
+                previewEl.value = 'Tidak ada data lembur pada pilihan cakupan ini.';
+                return;
+            }
+
+            previewEl.value = text;
+        }
+
+        function formatPhoneForWa(rawPhone) {
+            let digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) {
+                digits = '62' + digits.slice(1);
+            } else if (digits.startsWith('8')) {
+                digits = '62' + digits;
+            }
+            return digits;
+        }
+
+        async function copyOvertimeWaText() {
+            const text = document.getElementById('waMessagePreview')?.value || '';
+            if (!text || text.startsWith('Tidak ada data lembur')) {
+                showToast('Tidak ada teks yang dapat disalin', 'error');
+                return;
+            }
+            const copied = await copyStringToClipboard(text);
+            if (copied) {
+                showToast('Rekapan lembur berhasil disalin ke clipboard');
+            } else {
+                const textarea = document.getElementById('waMessagePreview');
+                textarea.select();
+                showToast('Teks sudah diblok, silakan tekan Salin/Copy', 'error');
+            }
+        }
+
+        function sendOvertimeToWhatsApp() {
+            const text = document.getElementById('waMessagePreview')?.value || '';
+            if (!text || text.startsWith('Tidak ada data lembur')) {
+                showToast('Tidak ada rekapan lembur yang dapat dikirim', 'error');
+                return;
+            }
+
+            const rawPhone = document.getElementById('waTargetPhone')?.value.trim() || '';
+            try {
+                localStorage.setItem(WA_TARGET_PHONE_KEY, rawPhone);
+            } catch (e) {}
+
+            const formattedPhone = formatPhoneForWa(rawPhone);
+            const encodedText = encodeURIComponent(text);
+            const waUrl = formattedPhone
+                ? `https://wa.me/${formattedPhone}?text=${encodedText}`
+                : `https://wa.me/?text=${encodedText}`;
+
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            closeOvertimeWaModal();
         }
 
         function setQuickOvertimeDuration(hours) {
@@ -2848,9 +2927,6 @@
             updateBodyScrollLock();
         }
 
-        // =========================================================
-        // 9. KALENDER INTERAKTIF & PENCATATAN PADA TANGGAL TERPILIH
-        // =========================================================
         function setCalendarDateMode(mode) {
             calendarDateMode = mode;
             const btnTanggal = document.getElementById('calModeTanggal');
@@ -3035,9 +3111,6 @@
             openModal(null, selectedCalendarDate);
         }
 
-        // =========================================================
-        // 10. MODAL FORM TAMBAH & EDIT PEKERJAAN
-        // =========================================================
         function openModal(editId = null, presetDate = null) {
             const modal = document.getElementById('workModal');
             const title = document.getElementById('modalTitle');
@@ -3207,9 +3280,6 @@
             }
         }
 
-        // =========================================================
-        // 11. MODAL KONFIRMASI HAPUS (AMAN DARI XSS)
-        // =========================================================
         function promptDeleteSingle(id) {
             const item = workLogs.find(w => w.id === id);
             if (!item) return;
@@ -3314,9 +3384,6 @@
             }
         }
 
-        // =========================================================
-        // 12. EKSPOR CSV (PEKERJAAN & LEMBUR) & BACKUP / RESTORE JSON
-        // =========================================================
         function exportToCSV() {
             if (workLogs.length === 0) {
                 showToast('Tidak ada data pekerjaan untuk diekspor', 'error');
@@ -3552,9 +3619,6 @@
             updateBodyScrollLock();
         }
 
-        // =========================================================
-        // 13. TOAST NOTIFICATION
-        // =========================================================
         let toastTimeout;
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
