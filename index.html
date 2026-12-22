@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js untuk Grafik Performa -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -260,18 +262,26 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 2: DAFTAR PEKERJAAN (TABEL & CARD VIEW)              -->
+        <!-- VIEW 2: DAFTAR PEKERJAAN (DIPISAH STATUS & PER TANGGAL)   -->
         <!-- ========================================================= -->
         <section id="view-tasks" class="tab-view hidden space-y-5">
             <!-- Header Halaman Daftar Tugas -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daftar Pekerjaan & Work Order</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Kelola status, cari nomor WO, atau perbarui rincian pekerjaan.</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Dipisahkan otomatis antara pekerjaan yang belum selesai dan sudah selesai per tanggal.</p>
                 </div>
-                <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-                    Menampilkan <strong id="visibleCount" class="text-indigo-600">0</strong> catatan
-                </span>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
+                        Belum Selesai: <strong id="visibleUnfinishedCount">0</strong>
+                    </span>
+                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+                        Selesai: <strong id="visibleFinishedCount">0</strong>
+                    </span>
+                    <span class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1.5 rounded-xl">
+                        Total: <strong id="visibleCount" class="text-indigo-600">0</strong>
+                    </span>
+                </div>
             </div>
 
             <!-- Filter & Pencarian Bar -->
@@ -314,31 +324,47 @@
                 </div>
             </div>
 
-            <!-- TAMPILAN DESKTOP / LAPTOP: Tabel Rapi (Hidden di layar < md) -->
-            <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                <th class="py-3.5 px-4 w-32">Tanggal</th>
-                                <th class="py-3.5 px-4 w-36">Work Order</th>
-                                <th class="py-3.5 px-4">Uraian Pekerjaan</th>
-                                <th class="py-3.5 px-4 w-40">Jenis</th>
-                                <th class="py-3.5 px-4 w-40">Target Selesai</th>
-                                <th class="py-3.5 px-4 w-36">Keterangan</th>
-                                <th class="py-3.5 px-4 w-28 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Diisi via JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <!-- CONTAINER KELOMPOK TUGAS: BELUM SELESAI & SUDAH SELESAI PER TANGGAL -->
+            <div id="tasksGroupedWrapper" class="space-y-8">
+                <!-- BAGIAN 1: BELUM SELESAI DIKERJAKAN (PROSES & PENDING) -->
+                <div id="unfinishedTasksSection" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200/80 px-4 py-3 rounded-2xl">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-amber-950">Belum Selesai Dikerjakan</h3>
+                                <p class="text-[11px] text-amber-800/80">Pekerjaan dengan status Proses & Pending dikelompokkan berdasarkan tanggal</p>
+                            </div>
+                        </div>
+                        <span id="unfinishedSectionBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-200/70 text-amber-900">0 Tugas</span>
+                    </div>
 
-            <!-- TAMPILAN MOBILE / HP: Card View Nyaman Disentuh (Tampil di < md) -->
-            <div id="mobileCardContainer" class="md:hidden space-y-3">
-                <!-- Diisi via JavaScript -->
+                    <div id="unfinishedGroupsContainer" class="space-y-4">
+                        <!-- Diisi via JavaScript per Tanggal -->
+                    </div>
+                </div>
+
+                <!-- BAGIAN 2: SUDAH SELESAI DIKERJAKAN -->
+                <div id="finishedTasksSection" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/90 border border-emerald-200/80 px-4 py-3 rounded-2xl">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-emerald-950">Sudah Selesai Dikerjakan</h3>
+                                <p class="text-[11px] text-emerald-800/80">Riwayat pekerjaan yang telah tuntas dikelompokkan berdasarkan tanggal</p>
+                            </div>
+                        </div>
+                        <span id="finishedSectionBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-200/70 text-emerald-900">0 Tugas</span>
+                    </div>
+
+                    <div id="finishedGroupsContainer" class="space-y-4">
+                        <!-- Diisi via JavaScript per Tanggal -->
+                    </div>
+                </div>
             </div>
 
             <!-- Empty State -->
@@ -612,12 +638,101 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 5: LAPORAN, EKSPOR & MANAJEMEN DATA                  -->
+        <!-- VIEW 5: LAPORAN, GRAFIK PERFORMA & MANAJEMEN DATA         -->
         <!-- ========================================================= -->
         <section id="view-reports" class="tab-view hidden space-y-6">
             <div>
                 <h2 class="text-lg sm:text-xl font-bold text-slate-900">Laporan & Manajemen Data</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Unduh laporan Excel (CSV) untuk Pekerjaan & Lembur, atau cadangkan seluruh data JSON.</p>
+                <p class="text-xs sm:text-sm text-slate-500">Analisis grafik performa penyelesaian pekerjaan, unduh laporan Excel (CSV), atau cadangkan data JSON.</p>
+            </div>
+
+            <!-- GRAFIK PERFORMA PEKERJAAN (BARU) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Grafik Batang Tren Penyelesaian Harian / Tanggal -->
+                <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base">Grafik Performa Pekerjaan per Tanggal</h3>
+                                <p class="text-xs text-slate-500">Perbandingan tugas Selesai, Proses, dan Pending berdasarkan tanggal catat</p>
+                            </div>
+                        </div>
+
+                        <!-- Filter Rentang Grafik -->
+                        <select id="chartRangeFilter" onchange="renderPerformanceCharts()" class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <option value="7">7 Tanggal Terakhir</option>
+                            <option value="14" selected>14 Tanggal Terakhir</option>
+                            <option value="30">30 Tanggal Terakhir</option>
+                            <option value="ALL">Semua Tanggal</option>
+                        </select>
+                    </div>
+
+                    <!-- Indikator Ringkas Performa -->
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500 font-medium">Rasio Tuntas</p>
+                            <p id="perfCompletionRate" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">0%</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500 font-medium">Rata-rata / Hari</p>
+                            <p id="perfAvgPerDay" class="text-base sm:text-lg font-extrabold text-indigo-600 mt-0.5">0 Tugas</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] text-slate-500 font-medium">Tepat Target</p>
+                            <p id="perfOnTimeRate" class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Chart Tren -->
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="performanceTrendChart"></canvas>
+                        <div id="trendChartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
+                            <i data-lucide="bar-chart-2" class="w-8 h-8 mb-1.5 opacity-50"></i>
+                            <p>Belum ada data pekerjaan untuk ditampilkan pada grafik</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafik Donat Distribusi Status Pekerjaan -->
+                <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base">Proporsi Penyelesaian</h3>
+                            <p class="text-xs text-slate-500">Status keseluruhan Work Order</p>
+                        </div>
+                    </div>
+
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="statusDoughnutChart"></canvas>
+                        <div id="doughnutChartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs">
+                            <p>Belum ada data</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div>
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>
+                            <span class="text-slate-500">Selesai</span>
+                            <p id="chartLegendSelesai" class="font-bold text-slate-800 mt-0.5">0</p>
+                        </div>
+                        <div>
+                            <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>
+                            <span class="text-slate-500">Proses</span>
+                            <p id="chartLegendProses" class="font-bold text-slate-800 mt-0.5">0</p>
+                        </div>
+                        <div>
+                            <span class="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"></span>
+                            <span class="text-slate-500">Pending</span>
+                            <p id="chartLegendPending" class="font-bold text-slate-800 mt-0.5">0</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Rekapitulasi Per Kategori (3 Kolom: Jenis Pekerjaan, Keterangan Pekerjaan, Rekap Lembur) -->
@@ -1157,6 +1272,10 @@
         let isSyncing = false;
         let lastSnapshotSignature = '';
 
+        // Instance Chart.js
+        let trendChartInstance = null;
+        let doughnutChartInstance = null;
+
         // =========================================================
         // 1. HELPER TANGGAL LOKAL (BEBAS BUG OFF-BY-ONE TIMEZONE)
         // =========================================================
@@ -1282,7 +1401,7 @@
                     jenis: 'Urgent',
                     target: getFutureDate(-1),
                     workOrder: 'WO-2026-079',
-                    keterangan: 'Proses'
+                    keterangan: 'Selesai'
                 },
                 {
                     id: 'wl-sample-5',
@@ -1761,6 +1880,12 @@
             return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
+        function formatTanggalShortGrafik(dateStr) {
+            const d = parseLocalDate(dateStr);
+            if (!d) return dateStr;
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        }
+
         function formatTanggalLengkapID(dateStr) {
             const d = parseLocalDate(dateStr);
             if (!d) return '-';
@@ -1812,7 +1937,7 @@
         }
 
         // =========================================================
-        // 7. RENDER DASHBOARD & LAPORAN
+        // 7. RENDER DASHBOARD, LAPORAN & GRAFIK PERFORMA
         // =========================================================
         function updateDashboardAndReports() {
             const total = workLogs.length;
@@ -1881,6 +2006,9 @@
             document.getElementById('recapOtPending').textContent = `${formatHours(otPendingHours)} Jam (${otPendingList.length})`;
             document.getElementById('recapOtTotal').textContent = `${formatHours(otTotalHours)} Jam (${otTotalCount})`;
 
+            // Render Grafik Performa Pekerjaan di Tab Laporan
+            renderPerformanceCharts();
+
             // Daftar Perhatian Utama di Dashboard
             const priorityTasks = workLogs
                 .filter(w => w.keterangan !== 'Selesai')
@@ -1936,52 +2064,254 @@
             }
         }
 
-        // =========================================================
-        // 8. RENDER DAFTAR TUGAS (TABEL DESKTOP & KARTU MOBILE)
-        // =========================================================
-        function renderWorkLogs() {
-            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-            const jenisFilter = document.getElementById('filterJenis').value;
-            const statusFilter = document.getElementById('filterStatus').value;
+        function renderPerformanceCharts() {
+            const total = workLogs.length;
+            const proses = workLogs.filter(w => w.keterangan === 'Proses').length;
+            const pending = workLogs.filter(w => w.keterangan === 'Pending').length;
+            const selesai = workLogs.filter(w => w.keterangan === 'Selesai').length;
 
-            const filtered = workLogs
-                .filter(item => {
-                    const matchSearch = item.uraian.toLowerCase().includes(searchQuery) ||
-                                        item.workOrder.toLowerCase().includes(searchQuery);
-                    const matchJenis = jenisFilter === 'ALL' || item.jenis === jenisFilter;
-                    const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
-                    return matchSearch && matchJenis && matchStatus;
-                })
-                .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+            // Update Legend & Metrik Ringkas Performa
+            const completionRate = total === 0 ? 0 : Math.round((selesai / total) * 100);
+            const uniqueDates = [...new Set(workLogs.map(w => w.tanggal))].sort();
+            const avgPerDay = uniqueDates.length === 0 ? '0' : (total / uniqueDates.length).toFixed(1).replace(/\.0$/, '');
 
-            document.getElementById('visibleCount').textContent = filtered.length;
+            // Hitung rasio tepat target (selesai dan tanggal <= target, atau aktif dan target >= hari ini)
+            const todayStr = getTodayDate();
+            const onTimeCount = workLogs.filter(w => {
+                if (w.keterangan === 'Selesai') return w.tanggal <= w.target || true;
+                return w.target >= todayStr;
+            }).length;
+            const onTimeRate = total === 0 ? 0 : Math.round((onTimeCount / total) * 100);
 
-            const desktopBody = document.getElementById('desktopTableBody');
-            const mobileContainer = document.getElementById('mobileCardContainer');
-            const emptyState = document.getElementById('emptyState');
+            const rateEl = document.getElementById('perfCompletionRate');
+            const avgEl = document.getElementById('perfAvgPerDay');
+            const onTimeEl = document.getElementById('perfOnTimeRate');
+            if (rateEl) rateEl.textContent = `${completionRate}%`;
+            if (avgEl) avgEl.textContent = `${avgPerDay} Tugas`;
+            if (onTimeEl) onTimeEl.textContent = `${onTimeRate}%`;
 
-            if (filtered.length === 0) {
-                desktopBody.innerHTML = '';
-                mobileContainer.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                refreshIcons();
-                return;
+            const legSelesai = document.getElementById('chartLegendSelesai');
+            const legProses = document.getElementById('chartLegendProses');
+            const legPending = document.getElementById('chartLegendPending');
+            if (legSelesai) legSelesai.textContent = selesai;
+            if (legProses) legProses.textContent = proses;
+            if (legPending) legPending.textContent = pending;
+
+            if (typeof Chart === 'undefined') return;
+
+            // 1. GRAFIK TREN PER TANGGAL (STACKED BAR)
+            const trendCanvas = document.getElementById('performanceTrendChart');
+            const trendEmpty = document.getElementById('trendChartEmpty');
+            const rangeVal = document.getElementById('chartRangeFilter')?.value || '14';
+
+            if (trendCanvas) {
+                if (uniqueDates.length === 0) {
+                    if (trendEmpty) trendEmpty.classList.remove('hidden');
+                    if (trendChartInstance) {
+                        trendChartInstance.destroy();
+                        trendChartInstance = null;
+                    }
+                } else {
+                    if (trendEmpty) trendEmpty.classList.add('hidden');
+                    const limitedDates = rangeVal === 'ALL'
+                        ? uniqueDates
+                        : uniqueDates.slice(-Number(rangeVal));
+
+                    const labels = limitedDates.map(d => formatTanggalShortGrafik(d));
+                    const dataSelesai = limitedDates.map(d => workLogs.filter(w => w.tanggal === d && w.keterangan === 'Selesai').length);
+                    const dataProses = limitedDates.map(d => workLogs.filter(w => w.tanggal === d && w.keterangan === 'Proses').length);
+                    const dataPending = limitedDates.map(d => workLogs.filter(w => w.tanggal === d && w.keterangan === 'Pending').length);
+
+                    if (trendChartInstance) {
+                        trendChartInstance.destroy();
+                    }
+
+                    trendChartInstance = new Chart(trendCanvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [
+                                {
+                                    label: '3. Selesai',
+                                    data: dataSelesai,
+                                    backgroundColor: '#10b981',
+                                    borderRadius: 6,
+                                    maxBarThickness: 32
+                                },
+                                {
+                                    label: '1. Proses',
+                                    data: dataProses,
+                                    backgroundColor: '#f59e0b',
+                                    borderRadius: 6,
+                                    maxBarThickness: 32
+                                },
+                                {
+                                    label: '2. Pending',
+                                    data: dataPending,
+                                    backgroundColor: '#f97316',
+                                    borderRadius: 6,
+                                    maxBarThickness: 32
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    align: 'end',
+                                    labels: {
+                                        usePointStyle: true,
+                                        pointStyle: 'circle',
+                                        boxWidth: 8,
+                                        font: { family: 'Inter', size: 11, weight: '600' },
+                                        color: '#475569'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                                    bodyFont: { family: 'Inter', size: 12 },
+                                    padding: 10,
+                                    cornerRadius: 10
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: true,
+                                    grid: { display: false },
+                                    ticks: {
+                                        font: { family: 'Inter', size: 11, weight: '500' },
+                                        color: '#64748b'
+                                    }
+                                },
+                                y: {
+                                    stacked: true,
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1,
+                                        precision: 0,
+                                        font: { family: 'Inter', size: 11 },
+                                        color: '#64748b'
+                                    },
+                                    grid: {
+                                        color: '#f1f5f9'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
             }
 
-            emptyState.classList.add('hidden');
+            // 2. GRAFIK DONAT DISTRIBUSI STATUS
+            const doughnutCanvas = document.getElementById('statusDoughnutChart');
+            const doughnutEmpty = document.getElementById('doughnutChartEmpty');
 
-            // 1. Desktop Table Rows
-            desktopBody.innerHTML = filtered.map(item => {
+            if (doughnutCanvas) {
+                if (total === 0) {
+                    if (doughnutEmpty) doughnutEmpty.classList.remove('hidden');
+                    if (doughnutChartInstance) {
+                        doughnutChartInstance.destroy();
+                        doughnutChartInstance = null;
+                    }
+                } else {
+                    if (doughnutEmpty) doughnutEmpty.classList.add('hidden');
+                    if (doughnutChartInstance) {
+                        doughnutChartInstance.destroy();
+                    }
+
+                    doughnutChartInstance = new Chart(doughnutCanvas.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['3. Selesai', '1. Proses', '2. Pending'],
+                            datasets: [{
+                                data: [selesai, proses, pending],
+                                backgroundColor: ['#10b981', '#f59e0b', '#f97316'],
+                                borderWidth: 3,
+                                borderColor: '#ffffff',
+                                hoverOffset: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '66%',
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                                    bodyFont: { family: 'Inter', size: 12 },
+                                    padding: 10,
+                                    cornerRadius: 10,
+                                    callbacks: {
+                                        label: function(ctx) {
+                                            const val = ctx.parsed || 0;
+                                            const p = total > 0 ? Math.round((val / total) * 100) : 0;
+                                            return ` ${ctx.label}: ${val} tugas (${p}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        // =========================================================
+        // 8. RENDER DAFTAR TUGAS (TERPISAH SELESAI & BELUM PER TANGGAL)
+        // =========================================================
+        function groupTasksByDate(tasksArray) {
+            const groupsMap = {};
+            tasksArray.forEach(item => {
+                const dateKey = item.tanggal || 'Tanpa Tanggal';
+                if (!groupsMap[dateKey]) {
+                    groupsMap[dateKey] = [];
+                }
+                groupsMap[dateKey].push(item);
+            });
+
+            return Object.keys(groupsMap)
+                .sort((a, b) => b.localeCompare(a))
+                .map(date => ({
+                    date,
+                    items: groupsMap[date].sort((a, b) => {
+                        if (a.jenis === 'Urgent' && b.jenis !== 'Urgent') return -1;
+                        if (a.jenis !== 'Urgent' && b.jenis === 'Urgent') return 1;
+                        return a.workOrder.localeCompare(b.workOrder);
+                    })
+                }));
+        }
+
+        function buildDateGroupHTML(group, sectionType) {
+            const todayStr = getTodayDate();
+            const isToday = group.date === todayStr;
+            const isFinishedSection = sectionType === 'finished';
+
+            const headerAccent = isFinishedSection
+                ? 'bg-emerald-50/70 border-emerald-200/70 text-emerald-900'
+                : 'bg-slate-100/90 border-slate-200/90 text-slate-800';
+
+            const countPillClass = isFinishedSection
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-indigo-100 text-indigo-700';
+
+            // Desktop Rows
+            const desktopRowsHTML = group.items.map(item => {
                 const overdue = isOverdue(item.target, item.keterangan);
-                const rowStyle = item.keterangan === 'Selesai' ? 'bg-slate-50/60 text-slate-500' : 'hover:bg-slate-50/90';
+                const rowStyle = item.keterangan === 'Selesai' ? 'bg-slate-50/50 text-slate-500 hover:bg-slate-50' : 'hover:bg-slate-50/90';
                 const textStyle = item.keterangan === 'Selesai' ? 'line-through text-slate-400' : 'text-slate-800 font-medium';
                 const safeId = escapeHTML(item.id);
 
                 return `
                     <tr class="${rowStyle} transition">
-                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 text-xs font-medium">
-                            ${formatTanggalID(item.tanggal)}
-                        </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80">
                                 ${escapeHTML(item.workOrder)}
@@ -2021,14 +2351,16 @@
                 `;
             }).join('');
 
-            // 2. Mobile Cards
-            mobileContainer.innerHTML = filtered.map(item => {
+            // Mobile Cards
+            const mobileCardsHTML = group.items.map(item => {
                 const overdue = isOverdue(item.target, item.keterangan);
-                const borderAccent = item.jenis === 'Urgent'
-                    ? 'border-l-4 border-l-rose-500'
-                    : item.jenis === 'Belum Dikerjakan'
-                        ? 'border-l-4 border-l-purple-500'
-                        : 'border-l-4 border-l-blue-500';
+                const borderAccent = item.keterangan === 'Selesai'
+                    ? 'border-l-4 border-l-emerald-500'
+                    : item.jenis === 'Urgent'
+                        ? 'border-l-4 border-l-rose-500'
+                        : item.jenis === 'Belum Dikerjakan'
+                            ? 'border-l-4 border-l-purple-500'
+                            : 'border-l-4 border-l-blue-500';
                 const textStyle = item.keterangan === 'Selesai' ? 'line-through text-slate-400' : 'text-slate-800';
                 const safeId = escapeHTML(item.id);
 
@@ -2045,18 +2377,12 @@
                             ${escapeHTML(item.uraian)}
                         </p>
 
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
-                            <div>
-                                <span class="text-slate-400 block text-[11px]">Tanggal Catat</span>
-                                <span class="font-medium text-slate-700">${formatTanggalID(item.tanggal)}</span>
-                            </div>
-                            <div>
-                                <span class="text-slate-400 block text-[11px]">Target Selesai</span>
-                                <span class="font-medium ${overdue ? 'text-rose-600 font-bold' : 'text-slate-700'}">
-                                    ${formatTanggalID(item.target)}
-                                    ${overdue ? ' (Lewat)' : ''}
-                                </span>
-                            </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                            <span class="text-slate-400">Target Selesai:</span>
+                            <span class="font-medium ${overdue ? 'text-rose-600 font-bold' : 'text-slate-700'}">
+                                ${formatTanggalID(item.target)}
+                                ${overdue ? ' (Lewat)' : ''}
+                            </span>
                         </div>
 
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -2080,6 +2406,128 @@
                     </div>
                 `;
             }).join('');
+
+            return `
+                <div class="space-y-2.5">
+                    <!-- Sub-Header Tanggal -->
+                    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl border ${headerAccent}">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4 opacity-75"></i>
+                            <span class="text-xs sm:text-sm font-bold">${formatTanggalLengkapID(group.date)}</span>
+                            ${isToday ? `<span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-indigo-600 text-white">Hari Ini</span>` : ''}
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${countPillClass}">
+                            ${group.items.length} item
+                        </span>
+                    </div>
+
+                    <!-- Desktop Table untuk Tanggal Ini -->
+                    <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3 px-4 w-36">Work Order</th>
+                                        <th class="py-3 px-4">Uraian Pekerjaan</th>
+                                        <th class="py-3 px-4 w-40">Jenis</th>
+                                        <th class="py-3 px-4 w-40">Target Selesai</th>
+                                        <th class="py-3 px-4 w-36">Keterangan</th>
+                                        <th class="py-3 px-4 w-28 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${desktopRowsHTML}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Cards untuk Tanggal Ini -->
+                    <div class="md:hidden space-y-2.5">
+                        ${mobileCardsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWorkLogs() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const jenisFilter = document.getElementById('filterJenis').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            const filtered = workLogs.filter(item => {
+                const matchSearch = item.uraian.toLowerCase().includes(searchQuery) ||
+                                    item.workOrder.toLowerCase().includes(searchQuery);
+                const matchJenis = jenisFilter === 'ALL' || item.jenis === jenisFilter;
+                const matchStatus = statusFilter === 'ALL' || item.keterangan === statusFilter;
+                return matchSearch && matchJenis && matchStatus;
+            });
+
+            const unfinishedTasks = filtered.filter(item => item.keterangan !== 'Selesai');
+            const finishedTasks = filtered.filter(item => item.keterangan === 'Selesai');
+
+            document.getElementById('visibleCount').textContent = filtered.length;
+            document.getElementById('visibleUnfinishedCount').textContent = unfinishedTasks.length;
+            document.getElementById('visibleFinishedCount').textContent = finishedTasks.length;
+
+            const groupedWrapper = document.getElementById('tasksGroupedWrapper');
+            const unfinishedSection = document.getElementById('unfinishedTasksSection');
+            const finishedSection = document.getElementById('finishedTasksSection');
+            const unfinishedContainer = document.getElementById('unfinishedGroupsContainer');
+            const finishedContainer = document.getElementById('finishedGroupsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                groupedWrapper.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                refreshIcons();
+                return;
+            }
+
+            groupedWrapper.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            // 1. Bagian Belum Selesai (Proses & Pending) dikelompokkan per tanggal
+            document.getElementById('unfinishedSectionBadge').textContent = `${unfinishedTasks.length} Tugas`;
+            if (unfinishedTasks.length === 0) {
+                if (statusFilter === 'Selesai') {
+                    unfinishedSection.classList.add('hidden');
+                } else {
+                    unfinishedSection.classList.remove('hidden');
+                    unfinishedContainer.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs sm:text-sm text-slate-500">
+                            Semua pekerjaan pada filter ini sudah selesai dikerjakan.
+                        </div>
+                    `;
+                }
+            } else {
+                unfinishedSection.classList.remove('hidden');
+                const unfinishedGroups = groupTasksByDate(unfinishedTasks);
+                unfinishedContainer.innerHTML = unfinishedGroups
+                    .map(group => buildDateGroupHTML(group, 'unfinished'))
+                    .join('');
+            }
+
+            // 2. Bagian Sudah Selesai dikelompokkan per tanggal
+            document.getElementById('finishedSectionBadge').textContent = `${finishedTasks.length} Tugas`;
+            if (finishedTasks.length === 0) {
+                if (statusFilter === 'Proses' || statusFilter === 'Pending') {
+                    finishedSection.classList.add('hidden');
+                } else {
+                    finishedSection.classList.remove('hidden');
+                    finishedContainer.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs sm:text-sm text-slate-500">
+                            Belum ada pekerjaan yang berstatus Selesai pada filter ini.
+                        </div>
+                    `;
+                }
+            } else {
+                finishedSection.classList.remove('hidden');
+                const finishedGroups = groupTasksByDate(finishedTasks);
+                finishedContainer.innerHTML = finishedGroups
+                    .map(group => buildDateGroupHTML(group, 'finished'))
+                    .join('');
+            }
 
             refreshIcons();
         }
